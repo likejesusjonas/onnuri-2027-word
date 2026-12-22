@@ -1,0 +1,7 @@
+# 온누리교회 2027 말씀 뽑기
+
+https://likejesusjonas.github.io/onnuri-2027-word/
+
+- 성경 본문: 우리말성경 ⓒ 두란노서원 (사용 허락을 받아 실었습니다. 본문을 따로 복제하거나 배포하지 말아 주세요.)
+- 사진: CC0, Unsplash, Pexels, Pixabay 라이선스. 출처는 p/credits.txt
+- 답변은 서버에 저장하거나 전송하지 않습니다.
