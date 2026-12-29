@@ -130,7 +130,7 @@ small{font-size:13px}
 <h2 id="rt" tabindex="-1"></h2>
 <div id="car"></div>
 <div class="seg" role="group" aria-label="카드 크기"><button id="s4" aria-pressed="true">피드 4:5</button><button id="s9" aria-pressed="false">스토리 9:16</button></div>
-<div class="seg" role="group" aria-label="카드 배경" id="bgs"><button id="b3" aria-pressed="true">애니메이션</button><button id="b2" aria-pressed="false">찍은 사진</button><button id="b1" aria-pressed="false">풍경</button></div>
+<div class="seg" role="group" aria-label="카드 배경" id="bgs"><button id="b2" aria-pressed="true">찍은 사진</button><button id="b1" aria-pressed="false">풍경</button></div>
 <button class="go" id="save">카드 저장</button>
 <div class="two"><button id="share" hidden>공유하기</button><button id="swap">사진 바꾸기</button><button id="copy">말씀 복사</button><button id="again">다른 말씀 보기</button><button id="home2">다시 찍기</button></div>
 <p id="msg" role="status">카드를 길게 눌러도 저장할 수 있어요.</p>
@@ -141,6 +141,7 @@ small{font-size:13px}
 <script src="face-api.js" defer></script>
 <script>{
 const $=i=>document.getElementById(i);
+const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 // 표정 7가지(인식 모델의 분류) + 피곤함(직접 고를 때만). w는 말씀 태그에 주는 점수
 // 말씀 mood 태그: t 방전·피곤, a 불안, l 외로움·슬픔, g 감사·평안, e 설렘·새 출발 / want: c 위로, v 용기, w 방향, x 도전
 const EX={
@@ -167,7 +168,7 @@ const KO={happy:'기쁨',neutral:'담담함',sad:'슬픔',angry:'화',fearful:'�
 const nameOf=k=>EX[k].n.replace(/ 얼굴(들)?$/,'');
 const ORDER=['happy','neutral','sad','tired','fearful','angry','surprised','disgusted'];
 const DIM=new Set(['디모데전서 4:12','전도서 12:1 상','시편 71:18','이사야 46:4','시편 92:14','신명기 6:6-7 상','잠언 22:6']); // 나이·형편을 전제한 구절은 뺀다
-let V=[],S={x:'',v:-1,seen:[]},story=false,mine='',toonC=null,toonP=null,blob=null,url='',gen=0,pi=0,face=null,faceBox=null,FACES=[],VIBE=null,sel=-1;
+let V=[],S={x:'',v:-1,seen:[]},story=false,mine='',blob=null,url='',gen=0,pi=0,face=null,faceBox=null,FACES=[],VIBE=null,sel=-1;
 
 // 배경 사진
 const IM={},img=n=>IM[n]||(IM[n]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{delete IM[n];r(null)};i.src=`../p/${n}.jpg`}));
@@ -240,7 +241,7 @@ async function readFace(file){
  const u=URL.createObjectURL(file),i=await new Promise((r,j)=>{const x=new Image();x.onload=()=>r(x);x.onerror=j;x.src=u});
  // 큰 사진은 줄여서 읽는다 (회전 정보는 브라우저가 반영)
  const k=Math.min(1,(MOBILE?1200:1400)/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
- URL.revokeObjectURL(u);face=c;toonC=null;toonP=null;aiTried=false;$('shot').src=c.toDataURL('image/jpeg',.85);
+ URL.revokeObjectURL(u);face=c;$('shot').src=c.toDataURL('image/jpeg',.85);
  const f=await loadAI(),opt=s=>new f.TinyFaceDetectorOptions({inputSize:s,scoreThreshold:.4});
  let r=await f.detectAllFaces(c,opt(512)).withFaceLandmarks().withFaceExpressions();
  if(r.length!==1){$('st').textContent='여러 얼굴을 꼼꼼히 찾고 있어요';const r2=await f.detectAllFaces(c,opt(736)).withFaceLandmarks().withFaceExpressions();if(r2.length>r.length)r=r2}
@@ -262,7 +263,7 @@ async function onFile(e){const file=e.target.files?.[0];e.target.value='';if(!fi
  if(!R){faceBox=null;result0(null,'얼굴을 찾지 못했어요. 밝은 곳에서 정면으로 다시 찍거나, 아래에서 골라 주세요.');return}
  result0(R,'')}
 $('cam').onchange=onFile;$('gal').onchange=onFile;
-$('self').onclick=()=>{face=null;faceBox=null;toonC=null;toonP=null;result0(null,'오늘 내 얼굴과 가장 닮은 표정을 골라 주세요.')};
+$('self').onclick=()=>{face=null;faceBox=null;result0(null,'오늘 내 얼굴과 가장 닮은 표정을 골라 주세요.')};
 
 // 미리보기: 찾은 얼굴에 점과 번호를 찍어 보여 준다
 function drawPv(){const cv=$('pv'),x=cv.getContext('2d');if(!face||!FACES.length){cv.hidden=true;return}cv.hidden=false;
@@ -289,104 +290,12 @@ function result0(R,note){show('face');back('lake',true);FACES=R?.faces||[];VIBE=
  fillDetail(FACES.length===1?FACES[0]:null);
  $('note').textContent=note||(g?'사람마다 눌러 보면 그 사람 표정만으로 말씀을 받을 수도 있어요.':'얼굴 한 장으로 마음을 다 알 수는 없어요. 내 마음과 다르면 아래에서 바꿔 주세요.');
  $('opts').innerHTML=ORDER.map(k=>`<button data-k="${k}" aria-pressed="false"><i aria-hidden="true">${EX[k].e}</i>${nameOf(k)}</button>`).join('');
- setX(g?'group':FACES[0]?.k||'');$('bgs').hidden=!face;setBg(face?'toon':'');
+ setX(g?'group':FACES[0]?.k||'');$('bgs').hidden=!face;setBg(face?'me':'');
  $('ft').focus({preventScroll:true})}
 $('opts').onclick=e=>{const b=e.target.closest('button');if(b){sel=-1;setX(b.dataset.k)}};
 $('ppl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='group'){sel=-1;fillDetail(null);setX('group')}else{sel=+b.dataset.i;fillDetail(FACES[sel],`${sel+1}번`);setX(FACES[sel].k)}};
 $('back').onclick=$('home2').onclick=()=>show('home');
-// 애니메이션풍 얼굴: 이 기기 안에서 필터로 그린다 (사진을 밖으로 보내지 않음)
-// 사진을 애니메이션풍으로: 붓질처럼 뭉개는 쿠와하라 필터 + 셀 음영 + 펜 선(XDoG)
-// 모든 계산은 이 기기 안에서만 한다
-function toon(src,mk,o0){const TH=o0?.th??.008,SH=o0?.sh??120,KR=o0?.kr??260;
- const W0=src.width,H0=src.height,k=Math.min(1,(MOBILE?720:900)/Math.max(W0,H0)),W=Math.round(W0*k),H=Math.round(H0*k);
- const c=mk(W,H),x=c.getContext('2d');x.drawImage(src,0,0,W,H);
- const id=x.getImageData(0,0,W,H),d=id.data,N=W*H;
- const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),L=new Float32Array(N);
- for(let i=0,j=0;i<N;i++,j+=4){R[i]=d[j];G[i]=d[j+1];B[i]=d[j+2];L[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2]}
- // 가우시안 근사 (상자 흐림 3번)
- const box=(a,r)=>{const t=new Float32Array(N),o=new Float32Array(N),n=2*r+1;
-  for(let y=0;y<H;y++){let s=0;const b=y*W;for(let i=-r;i<=r;i++)s+=a[b+Math.min(W-1,Math.max(0,i))];
-   for(let X=0;X<W;X++){t[b+X]=s/n;s+=a[b+Math.min(W-1,X+r+1)]-a[b+Math.max(0,X-r)]}}
-  for(let X=0;X<W;X++){let s=0;for(let i=-r;i<=r;i++)s+=t[Math.min(H-1,Math.max(0,i))*W+X];
-   for(let y=0;y<H;y++){o[y*W+X]=s/n;s+=t[Math.min(H-1,y+r+1)*W+X]-t[Math.max(0,y-r)*W+X]}}return o};
- const gau=(a,s)=>{const r=Math.max(1,Math.round(s*.8));return box(box(box(a,r),r),r)};
- // 쿠와하라: 네 사분면 중 밝기 변화가 가장 적은 곳의 평균색
- const kuw=(r)=>{const w=W+1,S=(a)=>{const s=new Float64Array(w*(H+1));for(let y=0;y<H;y++){let row=0;for(let X=0;X<W;X++){row+=a[y*W+X];s[(y+1)*w+X+1]=s[y*w+X+1]+row}}return s};
-  const sR=S(R),sG=S(G),sB=S(B),sL=S(L),L2=new Float32Array(N);for(let i=0;i<N;i++)L2[i]=L[i]*L[i];const sQ=S(L2);
-  const q=(s,x0,y0,x1,y1)=>s[(y1+1)*w+x1+1]-s[y0*w+x1+1]-s[(y1+1)*w+x0]+s[y0*w+x0];
-  const nR=new Float32Array(N),nG=new Float32Array(N),nB=new Float32Array(N);
-  for(let y=0;y<H;y++)for(let X=0;X<W;X++){let best=1e18,bi=0;const Q=[[X-r,y-r,X,y],[X,y-r,X+r,y],[X-r,y,X,y+r],[X,y,X+r,y+r]];
-   for(let k2=0;k2<4;k2++){let[a,b,e,f]=Q[k2];a=Math.max(0,a);b=Math.max(0,b);e=Math.min(W-1,e);f=Math.min(H-1,f);const n=(e-a+1)*(f-b+1),m=q(sL,a,b,e,f)/n,v=q(sQ,a,b,e,f)/n-m*m;if(v<best){best=v;bi=k2;Q[4]=[a,b,e,f,n]}}
-   const[a,b,e,f,n]=Q[4],i=y*W+X;nR[i]=q(sR,a,b,e,f)/n;nG[i]=q(sG,a,b,e,f)/n;nB[i]=q(sB,a,b,e,f)/n}
-  R.set(nR);G.set(nG);B.set(nB);for(let i=0;i<N;i++)L[i]=.299*R[i]+.587*G[i]+.114*B[i]};
- // 펜 선은 원본 밝기로 먼저 구해 둔다
- const g1=box(box(L,1),1),g2=box(box(L,2),2),line=new Float32Array(N);
- for(let i=0;i<N;i++){const e=(g1[i]-1.0*g2[i])/255;line[i]=e<-TH?Math.max(0,1+Math.tanh(SH*(e+TH))):1}
- const r1=Math.max(2,Math.round(Math.max(W,H)/KR));kuw(r1);
- // 셀 음영: 밝기를 몇 단계로 모으고 채도를 올린다
- const steps=5;
- for(let i=0,j=0;i<N;i++,j+=4){let r=R[i]/255,g=G[i]/255,b=B[i]/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let l=(mx+mn)/2;
-  // 채도 올리기
-  const sat=1.22;r=l+(r-l)*sat;g=l+(g-l)*sat;b=l+(b-l)*sat;
-  // 밝기 계단 (부드럽게)
-  const lq=Math.round(l*steps)/steps,ln=l+(lq-l)*.42,s=ln-l;r+=s;g+=s;b+=s;
-  // 살짝 밝고 따뜻하게
-  r=r*1.06+.04;g=g*1.04+.035;b=b*1.0+.03;
-  const p=line[i];d[j]=Math.max(0,Math.min(255,r*255*p+20*(1-p)));d[j+1]=Math.max(0,Math.min(255,g*255*p+16*(1-p)));d[j+2]=Math.max(0,Math.min(255,b*255*p+22*(1-p)))}
- x.putImageData(id,0,0);
- // 아주 약한 빛 번짐
- const o=mk(W,H),y2=o.getContext('2d');y2.drawImage(c,0,0);y2.globalAlpha=.18;y2.filter='blur(6px)';y2.globalCompositeOperation='screen';y2.drawImage(c,0,0);y2.filter='none';y2.globalAlpha=1;
- return o}
-const mkC=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
-// 애니메이션풍 얼굴 변환: AnimeGANv2 face_paint_512_v2 생성기 (bryandlee/animegan2-pytorch, MIT)
-// tf.js로 이 기기 안에서만 돌린다. 가중치는 float16으로 줄여 anime.bin에 담았다
-const ANIME=(()=>{
- const h2f=h=>{const s=h&0x8000?-1:1,e=(h>>10)&31,f=h&1023;return e===0?s*f*2**-24:e===31?(f?NaN:s*Infinity):s*(1+f/1024)*2**(e-15)};
- function load(tf,man,buf){const h=new Uint16Array(buf),W={};
-  for(const m of man){const n=m.s.reduce((a,b)=>a*b,1),f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=h2f(h[m.o+i]);
-   let t=tf.tensor(f,m.s);
-   if(m.s.length===4)t=m.s[1]===1&&m.s[2]===3?t.transpose([2,3,0,1]):t.transpose([2,3,1,0]); // 깊이별 합성곱은 [kh,kw,C,1], 나머지는 [kh,kw,in,out]
-   W[m.n]=t}
-  return W}
- // 아이폰 메모리를 넘지 않도록 층마다 앞 결과를 바로 지운다
- function run(tf,W,x){
-  const gn=(x,p)=>{const {mean,variance}=tf.moments(x,[1,2,3],true);return x.sub(mean).mul(variance.add(1e-5).rsqrt()).mul(W[p+'.weight']).add(W[p+'.bias'])};
-  const pad=(x,p)=>{if(!p)return x;const[l,r,t,b]=Array.isArray(p)?p:[p,p,p,p];return tf.mirrorPad(x,[[0,0],[t,b],[l,r],[0,0]],'reflect')};
-  const conv=(x,p,s=1)=>{const w=W[p+'.weight'];let y=w.shape[3]===1&&w.shape[2]!==1&&w.shape[0]===3&&W[p+'.bias']?tf.depthwiseConv2d(x,w,s,'valid'):tf.conv2d(x,w,s,'valid');if(W[p+'.bias'])y=y.add(W[p+'.bias']);return y};
-  const cnl=(x,p,k=3,s=1,pd)=>tf.leakyRelu(gn(conv(pad(x,pd??(k-1)/2),p+'.1',s),p+'.2'),.2);
-  const irb=(x,p,res)=>{let y=cnl(x,p+'.layers.0',1);y=cnl(y,p+'.layers.1');y=conv(y,p+'.layers.2');y=gn(y,p+'.layers.3');return res?x.add(y):y};
-  const H=x.shape[1],Wd=x.shape[2];let o=x;
-  const step=f=>{const n=tf.tidy(()=>f(o));if(o!==x)o.dispose();o=n};
-  step(o=>cnl(o,'block_a.0',7));step(o=>cnl(o,'block_a.1',3,2,[0,1,0,1]));step(o=>cnl(o,'block_a.2'));const hs=[o.shape[1],o.shape[2]];
-  step(o=>cnl(o,'block_b.0',3,2,[0,1,0,1]));step(o=>cnl(o,'block_b.1'));
-  step(o=>cnl(o,'block_c.0'));step(o=>irb(o,'block_c.1',false));step(o=>irb(o,'block_c.2',true));step(o=>irb(o,'block_c.3',true));step(o=>irb(o,'block_c.4',true));step(o=>cnl(o,'block_c.5'));
-  step(o=>tf.image.resizeBilinear(o,hs,true));step(o=>cnl(o,'block_d.0'));step(o=>cnl(o,'block_d.1'));
-  step(o=>tf.image.resizeBilinear(o,[H,Wd],true));step(o=>cnl(o,'block_e.0'));step(o=>cnl(o,'block_e.1'));step(o=>cnl(o,'block_e.2',7));
-  step(o=>tf.tanh(tf.conv2d(o,W['out_layer.0.weight'],1,'valid')));
-  return o}
- return {load,run}})();
-// 애니메이션 AI 모델은 WebGL이 될 때만, 카드를 먼저 보여 준 뒤에 돌린다
-// 돌리다 페이지가 꺼진 적이 있는 기기에서는 다시 돌리지 않고 필터만 쓴다
-const CRASH='face-word-anime-crash',ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
-const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-let AW=null,aiTried=false;
-async function animeRun(src){if(ls.get(CRASH))return null;const f=await loadAI(),tf=f.tf;if(tf.getBackend()!=='webgl')return null;
- tf.env().set('WEBGL_DELETE_TEXTURE_THRESHOLD',0);
- if(!AW){const[m,b]=await Promise.all([fetch('model/anime.json').then(r=>r.json()),fetch('model/anime.bin').then(r=>r.arrayBuffer())]);AW=ANIME.load(tf,m,b)}
- const S0=MOBILE?384:512,k=Math.min(1,S0/Math.max(src.width,src.height)),w=Math.max(64,Math.round(src.width*k/4)*4),h=Math.max(64,Math.round(src.height*k/4)*4);
- ls.set(CRASH,'1');
- try{const x=tf.tidy(()=>tf.image.resizeBilinear(tf.browser.fromPixels(src),[h,w]).toFloat().div(127.5).sub(1).expandDims(0));
-  const y=ANIME.run(tf,AW,x);x.dispose();
-  const o=tf.tidy(()=>y.squeeze().add(1).mul(127.5).clipByValue(0,255).toInt());y.dispose();
-  const v=tf.tidy(()=>tf.moments(o.toFloat()).variance.dataSync()[0]);
-  const c=mkC(w,h);await tf.browser.toPixels(o,c);o.dispose();return v>30?c:null}
- finally{ls.set(CRASH,null)}}
-// 먼저 필터로 빠르게 그리고, 카드가 나온 뒤에 AI로 더 곱게 다시 그린다
-const makeToon=()=>toonP||(toonP=new Promise(z=>setTimeout(()=>{try{toonC=toon(face,mkC)}catch{toonC=null}z(toonC)},30)));
-function upgradeAI(){if(aiTried||!face||ls.get(CRASH))return;aiTried=true;const f0=face;
- setTimeout(async()=>{if(mine==='toon')msg('애니메이션을 더 곱게 다시 그리는 중이에요.');let c=null;try{c=await Promise.race([animeRun(f0),new Promise(z=>setTimeout(()=>z(null),40000))])}catch{c=null}
-  if(face!==f0)return;if(c){toonC=c;if(mine==='toon'){await render();msg('AI 애니메이션으로 다시 그렸어요.')}}else if(mine==='toon')msg('카드를 길게 눌러도 저장할 수 있어요.')},600)}
-$('get').onclick=async()=>{if(!EX[S.x])return;await data;if(!V.length)return;S.seen=[];pick();if(face)makeToon();envelope()};
+$('get').onclick=async()=>{if(!EX[S.x])return;await data;if(!V.length)return;S.seen=[];pick();envelope()};
 
 // 말씀 고르기: 표정 점수 상위 14개 중 무작위, 이미 본 구절은 빼고
 const score=v=>{const w=EX[S.x].w;let s=0;for(const d in w)for(const c in w[d])if(v[d].includes(c))s+=w[d][c]/v[d].length**.5;return s};
@@ -398,7 +307,7 @@ function envelope(){show('draw');back(P()[(pi+2)%P().length]);$('my').textConten
 $('env').onclick=async()=>{$('env').disabled=true;$('env').className='o';const r=matchMedia('(prefers-reduced-motion:reduce)').matches;
  await Promise.all([ready,new Promise(f=>setTimeout(f,r?0:1350))]);result()};
 const nm=()=>$('name').value.trim(),who=()=>nm()||(S.x==='group'?'우리':'');
-function result(){show('res');upgradeAI();back(P()[pi],true);const v=V[S.v];$('m1').textContent=v.med;$('m2').textContent=v.pray;$('m3').textContent=v.act;$('med').open=false;$('rt').textContent=(nm()?nm()+'의 ':S.x==='group'?'우리의 ':'나의 ')+'오늘 말씀';$('rt').focus({preventScroll:true})}
+function result(){show('res');back(P()[pi],true);const v=V[S.v];$('m1').textContent=v.med;$('m2').textContent=v.pray;$('m3').textContent=v.act;$('med').open=false;$('rt').textContent=(nm()?nm()+'의 ':S.x==='group'?'우리의 ':'나의 ')+'오늘 말씀';$('rt').focus({preventScroll:true})}
 
 // 카드 그리기 (2027 말씀 뽑기 카드와 같은 틀, 오른쪽 위에 오늘 날짜와 표정)
 const B='Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif',F='"Noto Serif KR","AppleMyungjo","Noto Serif CJK KR",serif';
@@ -427,15 +336,15 @@ let ready=Promise.resolve();
 function render(){const g=++gen;return ready=(async()=>{const v=V[S.v],n=v.ph[pi],H=story?1920:1350;
  const f=Promise.all([document.fonts.load('500 27px Pretendard',v.ref+who()+'에게우리말성경'),document.fonts.load('600 28px Pretendard','온누리교회'),document.fonts.load('500 44px "Noto Serif KR"',v.text+'0123456789.')]).catch(()=>{});
  await Promise.race([f,new Promise(r=>setTimeout(r,5000))]);
- const bgI=mine==='toon'?(toonC||await makeToon()||face):mine==='me'?face:await img(n);
+ const bgI=mine==='me'?face:await img(n);
  const b=await new Promise(r=>card(v,n,bgI,H).toBlob(r,'image/jpeg',.95));
  if(g!==gen)return;URL.revokeObjectURL(url);blob=b;url=URL.createObjectURL(b);
  $('car').className=story?'st':'';$('car').replaceChildren(Object.assign(new Image(),{src:url,alt:v.ref+' '+v.text}))})()}
 const size=async b=>{if(story===b)return;story=b;$('s4').setAttribute('aria-pressed',!b);$('s9').setAttribute('aria-pressed',b);await render()};
 $('s4').onclick=()=>size(false);$('s9').onclick=()=>size(true);
-const setBg=m=>{mine=m;$('b1').setAttribute('aria-pressed',!m);$('b2').setAttribute('aria-pressed',m==='me');$('b3').setAttribute('aria-pressed',m==='toon');$('swap').hidden=!!m};
-const bg=m=>{if(mine===m)return;setBg(m);if(m==='toon'&&!toonC)msg('애니메이션으로 그리는 중이에요.');render().then(()=>msg('카드를 길게 눌러도 저장할 수 있어요.'))};
-$('b1').onclick=()=>bg('');$('b2').onclick=()=>bg('me');$('b3').onclick=()=>bg('toon');
+const setBg=m=>{mine=m;$('b1').setAttribute('aria-pressed',!m);$('b2').setAttribute('aria-pressed',m==='me');$('swap').hidden=!!m};
+const bg=m=>{if(mine===m)return;setBg(m);render()};
+$('b1').onclick=()=>bg('');$('b2').onclick=()=>bg('me');
 $('swap').onclick=()=>{pi=(pi+1)%P().length;back(P()[pi],true);render()};
 
 // 저장: 클로드 안에서는 downloads 기능, 자체 서버에서는 일반 다운로드
