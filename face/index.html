@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>오늘의 표정 말씀</title>
+<meta property="og:title" content="오늘의 표정 말씀"><meta property="og:description" content="오늘 내 표정을 찍으면 표정에 맞는 말씀을 카드로 드려요."><meta property="og:type" content="website">
 <meta name="claude:search" content="휴대폰으로 오늘 내 얼굴을 찍으면 표정을 읽고 그 표정에 어울리는 성경 말씀을 사진 카드로 만들어 주는 웹앱입니다. 표정 인식은 휴대폰 안에서만 이루어지고, 결과 카드는 피드나 스토리 크기로 저장할 수 있습니다. 어두운 풍경 사진 위에 흰 글씨로 말씀이 놓인 말씀 카드, 표정 말씀 뽑기라고도 부를 수 있습니다.">
 <meta name="description" content="오늘 내 표정을 찍으면 표정에 맞는 말씀을 카드로 드려요.">
-<meta property="og:title" content="오늘의 표정 말씀"><meta property="og:description" content="오늘 내 표정을 찍으면 표정에 맞는 말씀을 카드로 드려요."><meta property="og:type" content="website">
 <meta name="theme-color" content="#14181b"><link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap">
@@ -328,14 +328,14 @@ const score=v=>{const w=EX[S.x].w;let s=0;for(const d in w)for(const c in w[d])i
 function pick(){if(S.seen.length>=V.length)S.seen=[];
  const c=V.map((v,i)=>[score(v),Math.random(),i]).filter(x=>!S.seen.includes(x[2])).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,14);
  S.v=c[Math.floor(Math.random()*c.length)][2];S.seen.push(S.v);
- const v=V[S.v],ex=PH2.filter(([,m])=>[...m].some(t=>v.mood.includes(t))).map(x=>x[0]).sort(()=>Math.random()-.5).slice(0,4);
- S.ph=[...v.ph,...ex].sort(()=>Math.random()-.5);pi=0}
+ const v=V[S.v],sh=a=>a.sort(()=>Math.random()-.5),ex=sh(PH2.filter(([,m])=>[...m].some(t=>v.mood.includes(t))).map(x=>x[0])).slice(0,v.ph.length?4:5),old=v.ph.length?[]:sh([...new Set(V.filter(u=>u.ph.length&&[...u.mood].some(t=>v.mood.includes(t))).flatMap(u=>u.ph))]).slice(0,4);
+ S.ph=sh([...v.ph,...ex,...old]);pi=0}
 const P=()=>S.ph;
 function envelope(){show('draw');back(P()[(pi+2)%P().length]);$('my').textContent=EX[S.x].e;$('pp').style.backgroundImage=`url(${PHOTO(P()[pi])})`;$('env').className='';$('env').disabled=false;render()}
 $('env').onclick=async()=>{$('env').disabled=true;$('env').className='o';const r=matchMedia('(prefers-reduced-motion:reduce)').matches;
  await Promise.all([ready,new Promise(f=>setTimeout(f,r?0:1350))]);result()};
 const nm=()=>$('name').value.trim(),who=()=>nm()||(S.x==='group'?'우리':'');
-function result(){show('res');back(P()[pi],true);const v=V[S.v];$('m1').textContent=v.med;$('m2').textContent=v.pray;$('m3').textContent=v.act;$('med').open=false;$('rt').textContent=(nm()?nm()+'의 ':S.x==='group'?'우리의 ':'나의 ')+'오늘 말씀';$('rt').focus({preventScroll:true})}
+function result(){show('res');back(P()[pi],true);const v=V[S.v];$('m1').textContent=v.med;$('m2').textContent=v.pray;$('m3').textContent=v.act;$('med').open=false;$('med').hidden=!v.med;$('rt').textContent=(nm()?nm()+'의 ':S.x==='group'?'우리의 ':'나의 ')+'오늘 말씀';$('rt').focus({preventScroll:true})}
 
 // 카드 그리기 (2027 말씀 뽑기 카드와 같은 틀, 오른쪽 위에 오늘 날짜와 표정)
 const B='Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif',F='"Noto Serif KR","AppleMyungjo","Noto Serif CJK KR",serif';
@@ -349,7 +349,8 @@ function card(v,n,i,H){const W=1080,c=Object.assign(document.createElement('canv
   if(mine&&faceBox){const fk=iw/face.width,fx=(faceBox.x+faceBox.width/2)*fk*s,fy=(faceBox.y+faceBox.height/2)*fk*s;ox=Math.min(0,Math.max(W-w,W/2-fx));oy=Math.min(0,Math.max(H-h,H*.34-fy))}
   c.drawImage(i,ox,oy,w,h)}
  const sh=(y0,y1,a,b)=>{const g=c.createLinearGradient(0,y0,0,y1);for(let k=0;k<=6;k++){const t=k/6,e=t*t*(3-2*t);g.addColorStop(t,`rgba(9,12,14,${a+(b-a)*e})`)}c.fillStyle=g;c.fillRect(0,Math.min(y0,y1),W,Math.abs(y1-y0))};
- const L=v.lines,s=L.length<4?48:L.length<7?44:41,lh=s*1.78,nh=who()?70:0,bh=L.length*lh+nh;
+ const L=v.lines;let s=L.length<4?48:L.length<7?44:41;c.font=`500 ${s}px ${F}`;gap(-.6);const lw=Math.max(...L.map(l=>c.measureText(l).width));gap(0);if(lw>W-2*M)s=Math.floor(s*(W-2*M)/lw);
+ const lh=s*1.78,nh=who()?70:0,bh=L.length*lh+nh;
  c.fillStyle=`rgba(9,12,14,${mine?.2:.14})`;c.fillRect(0,0,W,H);
  if(up){sh(0,M+sf+150+bh+420,.82,0);sh(H-260-sf,H,0,.5)}else{sh(H-M-sf-bh-430,H,0,mine?.88:.8);sh(0,260+sf,.42,0)}
  c.fillStyle='#fff';c.textBaseline='alphabetic';
