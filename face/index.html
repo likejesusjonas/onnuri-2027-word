@@ -3,8 +3,7 @@
 <title>오늘의 표정 말씀</title>
 <meta name="claude:search" content="휴대폰으로 오늘 내 얼굴을 찍으면 표정을 읽고 그 표정에 어울리는 성경 말씀을 사진 카드로 만들어 주는 웹앱입니다. 표정 인식은 휴대폰 안에서만 이루어지고, 결과 카드는 피드나 스토리 크기로 저장할 수 있습니다. 어두운 풍경 사진 위에 흰 글씨로 말씀이 놓인 말씀 카드, 표정 말씀 뽑기라고도 부를 수 있습니다.">
 <meta name="description" content="오늘 내 표정을 찍으면 표정에 맞는 말씀을 카드로 드려요.">
-<meta property="og:title" content="오늘의 표정 말씀"><meta property="og:description" content="오늘 내 표정을 찍으면 표정에 맞는 말씀을 카드로 드려요."><meta property="og:type" content="website">
-<meta name="theme-color" content="#14181b"><link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<meta name="theme-color" content="#14181b"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
@@ -91,7 +90,7 @@ small{font-size:13px}
 #msg{min-height:26px;margin:10px 0 0;text-align:center;font-size:14px}
 #med{margin-top:16px;border-top:1px solid rgba(255,255,255,.3)}#med summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;list-style:none}#med summary::after{content:"+";font-size:22px;font-weight:500}#med[open] summary::after{content:"–"}
 #med p{margin:0 0 16px}#med b{display:block;font-size:13px;opacity:.75}
-</style></head><body><div id="bd" aria-hidden="true"><img alt="" class="on" src="../p/sun.jpg"><img alt=""></div><main>
+</style></head><body><div id="bd" aria-hidden="true"><img alt="" class="on" src="p/sun.jpg"><img alt=""></div><main>
 
 <section id="home">
 <div id="ch">온누리교회</div>
@@ -162,7 +161,21 @@ const EX={
  curious:{e:'🧐',n:'갸우뚱한 얼굴',say:'고개를 살짝 기울였네요. 궁금한 마음에 답이 되는 말씀을 골랐어요.',w:{mood:{e:2},want:{w:2}}},
  sadLight:{e:'😕',n:'살짝 시무룩한 얼굴',say:'조금 시무룩해 보여요. 마음을 토닥여 줄 말씀을 골랐어요.',w:{mood:{l:2,t:1},want:{c:2}}},
  joySurprise:{e:'🤩',n:'반갑게 놀란 얼굴',say:'좋은 일로 놀란 것 같아요. 새 일을 기대하게 하는 말씀을 골랐어요.',w:{mood:{e:3,g:2}}},
- tense:{e:'😬',n:'긴장한 얼굴',say:'얼굴에 긴장이 조금 보여요. 담대함을 주는 말씀을 골랐어요.',w:{mood:{a:3},want:{v:2}}}
+ tense:{e:'😬',n:'긴장한 얼굴',say:'얼굴에 긴장이 조금 보여요. 담대함을 주는 말씀을 골랐어요.',w:{mood:{a:3},want:{v:2}}},
+ wink:{e:'😉',n:'윙크하는 얼굴',say:'장난스럽게 윙크했네요. 기쁨을 나누게 하는 말씀을 골랐어요.',w:{mood:{g:2,e:2},want:{x:1}}},
+ yawn:{e:'🥱',n:'하품하는 얼굴',say:'하품이 나올 만큼 지쳤나 봐요. 쉼을 주는 말씀을 골랐어요.',w:{mood:{t:3},want:{c:2}}},
+ giggle:{e:'☺️',n:'눈웃음 짓는 얼굴',say:'눈까지 웃고 있어요. 감사를 더하게 하는 말씀을 골랐어요.',w:{mood:{g:3,e:1}}},
+ shySmile:{e:'🤭',n:'수줍게 웃는 얼굴',say:'수줍은 미소가 보여요. 있는 그대로 사랑받는 마음을 주는 말씀을 골랐어요.',w:{mood:{g:2,l:1},want:{c:1}}},
+ awkward:{e:'😅',n:'어색하게 웃는 얼굴',say:'웃고는 있지만 조금 어색해 보여요. 마음을 편하게 하는 말씀을 골랐어요.',w:{mood:{a:2,g:1},want:{v:1,c:1}}},
+ shocked:{e:'😱',n:'깜짝 놀란 얼굴',say:'깜짝 놀란 얼굴이에요. 흔들리지 않게 붙드는 말씀을 골랐어요.',w:{mood:{a:3,e:1},want:{v:2}}},
+ awe:{e:'😲',n:'감탄하는 얼굴',say:'무언가에 감탄한 얼굴이에요. 하나님의 크심을 바라보게 하는 말씀을 골랐어요.',w:{mood:{e:3,g:2}}},
+ teary:{e:'😢',n:'울컥한 얼굴',say:'울컥한 마음이 얼굴에 보여요. 눈물을 닦아 주시는 하나님을 만나게 하는 말씀을 골랐어요.',w:{mood:{l:3,t:1},want:{c:3}}},
+ frustrated:{e:'😩',n:'답답한 얼굴',say:'답답한 마음이 보여요. 짐을 맡기고 숨 돌리게 하는 말씀을 골랐어요.',w:{mood:{t:2,a:1},want:{c:1,w:1}}},
+ pout:{e:'😞',n:'서운한 얼굴',say:'서운한 마음이 있나 봐요. 마음을 알아주시는 하나님을 만나게 하는 말씀을 골랐어요.',w:{mood:{l:2,t:1},topic:{r:1},want:{c:2}}},
+ lonely:{e:'😔',n:'쓸쓸한 얼굴',say:'조금 쓸쓸해 보여요. 혼자가 아니라고 말해 주는 말씀을 골랐어요.',w:{mood:{l:3},want:{c:2}}},
+ determined:{e:'🫡',n:'굳게 마음먹은 얼굴',say:'무언가 굳게 마음먹은 얼굴이에요. 담대하게 나아가게 하는 말씀을 골랐어요.',w:{mood:{e:2,a:1},want:{v:2,x:1}}},
+ serene:{e:'😇',n:'평온한 얼굴',say:'평온함이 얼굴에 머물러 있어요. 이 평안을 지키게 하는 말씀을 골랐어요.',w:{mood:{g:3}}},
+ bored:{e:'😶',n:'심심한 얼굴',say:'조금 심심해 보여요. 새 마음을 일으키는 말씀을 골랐어요.',w:{mood:{t:1,e:1},want:{x:2}}}
 };
 const KO={happy:'기쁨',neutral:'담담함',sad:'슬픔',angry:'화',fearful:'두려움',surprised:'놀람',disgusted:'불편함'};
 const nameOf=k=>EX[k].n.replace(/ 얼굴(들)?$/,'');
@@ -171,7 +184,9 @@ const DIM=new Set(['디모데전서 4:12','전도서 12:1 상','시편 71:18','�
 let V=[],S={x:'',v:-1,seen:[]},story=false,mine='',blob=null,url='',gen=0,pi=0,face=null,faceBox=null,FACES=[],VIBE=null,sel=-1;
 
 // 배경 사진
-const IM={},img=n=>IM[n]||(IM[n]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{delete IM[n];r(null)};i.src=`../p/${n}.jpg`}));
+// 새로 더한 풍경 사진(p2)과 어울리는 감정 태그. 사진은 카드에 쓸 때만 불러온다
+const PH2=[["blossom2", "ge"], ["beachchair", "tg"], ["parkbench", "lt"], ["meadow", "gt"], ["sealight", "al"], ["fishboat", "tl"], ["lazycat", "t"], ["mirrorlake", "ag"], ["greenleaf", "g"], ["kingfisher", "eg"], ["cyclists", "eg"], ["windtrees", "al"], ["daisies", "ge"], ["milkyway", "al"], ["dewweb", "la"], ["grasslight", "e"], ["cafetable", "tg"], ["fern2", "gt"], ["frost", "lt"], ["gift", "ge"], ["tea", "tg"], ["moss", "tg"], ["canyon2", "ea"], ["hills", "ea"], ["sunbench", "lat"], ["ladybug", "eg"], ["sunplant", "el"], ["lighthouse2", "a"], ["treesunset", "la"], ["teddy", "tl"], ["windmills", "g"], ["alps", "eg"], ["matterhorn", "ag"], ["snowpeak", "ae"], ["mushroom", "g"], ["redrocks", "e"], ["origami", "l"], ["greenvalley", "tg"], ["pebbles", "t"], ["foxglove", "g"], ["sleepycat", "t"], ["mtroad", "ea"], ["snowbeach", "l"], ["tallship", "ea"], ["sleepdog", "t"], ["snowcabin", "lt"], ["whiteflower", "g"], ["lakeshore", "al"], ["happydog", "g"], ["kite", "e"], ["paraglide", "e"], ["dragonfly", "e"], ["swing", "gl"], ["pinklily", "l"], ["forestshroom", "g"], ["lighttunnel", "eg"], ["rowboat", "t"], ["petals", "ge"], ["darkfern", "tg"], ["nightpeak", "al"]],X2=new Set(PH2.map(x=>x[0])),PHOTO=n=>(X2.has(n)?'p2/':'p/')+n+'.jpg';
+const IM={},img=n=>IM[n]||(IM[n]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{delete IM[n];r(null)};i.src=PHOTO(n)}));
 let bn='sun';function back(n,dim){$('bd').className=dim?'dim':'';if(n===bn)return;bn=n;img(n).then(i=>{if(!i||bn!==n)return;const[a,b]=$('bd').querySelectorAll('img'),x=a.classList.contains('on')?b:a,y=x===a?b:a;x.src=i.src;x.className='on';y.className=''})}
 function show(p){for(const s of ['home','scan','face','draw','res'])$(s).hidden=s!==p;if(p==='home')back('sun');scrollTo(0,0)}
 
@@ -190,25 +205,33 @@ addEventListener('load',()=>loadAI().catch(()=>{}));
 function feats(p,E){const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),c=(i,j)=>{let x=0,y=0;for(let k=i;k<j;k++){x+=p[k].x;y+=p[k].y}return{x:x/(j-i),y:y/(j-i)}},cl=v=>Math.max(0,Math.min(1,v));
  const ear=o=>(D(p[o+1],p[o+5])+D(p[o+2],p[o+4]))/(2*D(p[o],p[o+3])),L=c(36,42),R=c(42,48),io=D(L,R),mw=D(p[48],p[54]);
  const brow=(((L.y-(p[19].y+p[20].y)/2)+(R.y-(p[23].y+p[24].y)/2))/2)/io,inner=D(p[21],p[22])/io;
- return {smile:cl(.5*(E.happy||0)+.5*cl((mw/io-.74)/.26)),eye:cl(((ear(36)+ear(42))/2-.18)/.18),open:cl(D(p[62],p[66])/mw/.35),brow:cl((brow-.26)/.2),furrow:cl((.56-inner)/.12),tilt:Math.atan2(R.y-L.y,R.x-L.x)*180/Math.PI}}
+ return {smile:cl(.5*(E.happy||0)+.5*cl((mw/io-.74)/.26)),eye:cl(((ear(36)+ear(42))/2-.18)/.18),eyeL:cl((ear(36)-.18)/.18),eyeR:cl((ear(42)-.18)/.18),open:cl(D(p[62],p[66])/mw/.35),brow:cl((brow-.26)/.2),furrow:cl((.56-inner)/.12),tilt:Math.atan2(R.y-L.y,R.x-L.x)*180/Math.PI}}
 // 7가지 감정 확률 + 얼굴 측정값으로 세부 표정을 정한다
-function classify(E,F){const g=k=>E[k]||0;
- if(g('happy')>=.5){if(F.open>.45||F.smile>.8)return'laugh';if(F.eye<.35||g('sad')>.12)return'tiredSmile';return'smile'}
+function classify(E,F){const g=k=>E[k]||0,asym=Math.abs(F.eyeL-F.eyeR);
+ if(asym>.45&&Math.min(F.eyeL,F.eyeR)<.25&&g('surprised')<.4)return'wink';
+ if(F.open>.75&&F.eye<.35&&g('happy')<.4)return'yawn';
+ if(g('happy')>=.5){if(F.eye<.3&&F.open<.45)return'giggle';if(F.open>.45||F.smile>.8)return'laugh';if(F.eye<.35||g('sad')>.12)return'tiredSmile';if(Math.abs(F.tilt)>10)return'shySmile';return'smile'}
+ if(g('happy')>.2&&(g('fearful')>.1||g('disgusted')>.1))return'awkward';
  if(F.eye<.28&&g('surprised')<.3&&g('fearful')<.3)return'sleepy';
- if(g('surprised')>=.4)return g('happy')>.12?'joySurprise':'surprised';
- if(g('sad')>=.45)return g('sad')>.8?'sad':'sadLight';
+ if(g('surprised')>=.4){if(g('fearful')>.2)return'shocked';if(g('happy')>.12)return'joySurprise';if(F.brow>.8&&F.open>.35)return'awe';return'surprised'}
+ if(g('sad')>=.45){if(F.brow>.7)return'teary';return g('sad')>.8?'sad':'sadLight'}
+ if(g('angry')>=.25&&g('disgusted')>=.15)return'frustrated';
  if(g('angry')>=.4)return'angry';
  if(g('fearful')>=.35)return F.furrow>.5||F.open<.2?'tense':'fearful';
  if(g('disgusted')>=.35)return'disgusted';
+ if((g('sad')>=.25||g('angry')>=.25)&&F.open<.08&&F.smile<.25)return'pout';
+ if(g('sad')>=.2&&g('neutral')>.3)return'lonely';
+ if(F.furrow>.6&&F.open<.08&&F.brow<.35)return'determined';
  if(F.furrow>.6||F.brow<.15)return'thinking';
  if(Math.abs(F.tilt)>13)return'curious';
+ if(F.smile>.3&&F.smile<=.55&&F.eye>.3&&F.eye<.6)return'serene';
  if(g('happy')>.2||F.smile>.55)return'smile';
- if(F.eye<.38)return'tired';
+ if(F.eye<.38)return F.open<.06&&F.smile<.2?'bored':'tired';
  return'neutral'}
 function reads(F,E){const r=[],t=Object.entries(E).sort((a,b)=>b[1]-a[1]);
  if(F.smile>.6)r.push('입꼬리가 올라가 있어요');else if(F.smile<.2)r.push('입가에 미소는 거의 없어요');
  if(F.open>.5)r.push('입이 크게 벌어져 있어요');
- if(F.eye<.35)r.push('눈이 살짝 감겨 있어요');else if(F.eye>.85)r.push('눈을 크게 뜨고 있어요');
+ if(Math.abs(F.eyeL-F.eyeR)>.45)r.push('한쪽 눈을 감고 있어요');else if(F.eye<.35)r.push('눈이 살짝 감겨 있어요');else if(F.eye>.85)r.push('눈을 크게 뜨고 있어요');
  if(F.furrow>.6)r.push('미간에 힘이 들어가 있어요');
  if(F.brow>.85)r.push('눈썹이 올라가 있어요');else if(F.brow<.15)r.push('눈썹이 내려와 있어요');
  if(Math.abs(F.tilt)>13)r.push('고개를 살짝 기울이고 있어요');
@@ -231,7 +254,7 @@ function vibeW(v){const w={mood:{},topic:{},want:{}},t=[],add=(d,k,x)=>w[d][k]=(
 function groupState(fs,v){const w={mood:{},topic:{},want:{}},cnt={};
  for(const f of fs){cnt[f.k]=(cnt[f.k]||0)+1;const d=EX[f.k].w;for(const a in d)for(const b in d[a])w[a][b]=(w[a][b]||0)+d[a][b]/fs.length}
  const vw=vibeW(v);for(const a in vw.w)for(const b in vw.w[a])w[a][b]=(w[a][b]||0)+vw.w[a][b];
- const bright=['laugh','smile','happy','joySurprise'],heavy=['sad','sadLight','tired','sleepy','tiredSmile','angry','disgusted','tense','fearful'];
+ const bright=['laugh','smile','happy','joySurprise','wink','giggle','shySmile','awe','serene'],heavy=['sad','sadLight','tired','sleepy','tiredSmile','angry','disgusted','tense','fearful','yawn','teary','frustrated','pout','lonely','shocked','awkward'];
  const nb=fs.filter(f=>bright.includes(f.k)).length,nh=fs.filter(f=>heavy.includes(f.k)).length,N=fs.length;
  const n=nb===N?'다 함께 웃는 얼굴들':nb>N/2?'대체로 밝은 얼굴들':nh>N/2?'조금씩 지친 얼굴들':'저마다 다른 얼굴들';
  const sum=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,c])=>`${nameOf(k)} 사람 ${c}명`).join(', ');
@@ -278,6 +301,8 @@ function fillDetail(p,label){const D=$('detail');if(!p){D.hidden=true;return}D.h
  $('bars').innerHTML=Object.entries(p.E).sort((a,b)=>b[1]-a[1]).filter(([,v],i)=>i<4&&v>.02).map(([k,v])=>bar(KO[k],v)).join('');
  $('meters').innerHTML=[['미소',p.F.smile],['눈 뜬 정도',p.F.eye],['입 벌림',p.F.open],['눈썹 높이',p.F.brow],['미간 힘',p.F.furrow]].map(([l,v])=>bar(l,v)).join('');
  const r=reads(p.F,p.E);$('reads').innerHTML=r.map(t=>`<li>${t}</li>`).join('')}
+let more=false;
+function drawOpts(){const ks=more?Object.keys(EX).filter(k=>k!=='group'):ORDER;$('opts').innerHTML=ks.map(k=>`<button data-k="${k}" aria-pressed="false"><i aria-hidden="true">${EX[k].e}</i>${nameOf(k)}</button>`).join('')+`<button data-k="more" aria-pressed="false"><i aria-hidden="true">${more?'－':'＋'}</i>${more?'접기':'표정 더 보기'}</button>`}
 function setX(x){S.x=x;const d=EX[x];$('fe').textContent=d?d.e:'🙂';$('ft').textContent=d?(x==='group'?`오늘 우리는 ${d.n}이에요`:`오늘은 ${d.n}이에요`):'오늘 표정은 어떤가요?';$('say').textContent=d?d.say:'';$('get').disabled=!d;$('get').style.opacity=d?'':'.4';
  for(const b of $('opts').children)b.setAttribute('aria-pressed',b.dataset.k===x);
  for(const b of $('ppl').children)b.setAttribute('aria-pressed',x==='group'?b.dataset.k==='group':+b.dataset.i===sel);
@@ -289,10 +314,10 @@ function result0(R,note){show('face');back('lake',true);FACES=R?.faces||[];VIBE=
  $('ppl').innerHTML=g?[`<button class="pr" data-k="group"><span class="th">👥</span><span>다 함께<small>${FACES.length}명 표정과 사진 분위기로</small></span></button>`,...FACES.map((p,i)=>`<button class="pr" data-k="${p.k}" data-i="${i}"><img class="th" src="${p.thumb}" alt="${i+1}번 얼굴"><span>${i+1}번 ${EX[p.k].e} ${nameOf(p.k)}<small>${Object.entries(p.E).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(([,v])=>v>.05).map(([k,v])=>KO[k]+' '+pct(v)).join(' · ')}</small></span></button>`)].join(''):'';
  fillDetail(FACES.length===1?FACES[0]:null);
  $('note').textContent=note||(g?'사람마다 눌러 보면 그 사람 표정만으로 말씀을 받을 수도 있어요.':'얼굴 한 장으로 마음을 다 알 수는 없어요. 내 마음과 다르면 아래에서 바꿔 주세요.');
- $('opts').innerHTML=ORDER.map(k=>`<button data-k="${k}" aria-pressed="false"><i aria-hidden="true">${EX[k].e}</i>${nameOf(k)}</button>`).join('');
+ more=false;drawOpts();
  setX(g?'group':FACES[0]?.k||'');$('bgs').hidden=!face;setBg(face?'me':'');
  $('ft').focus({preventScroll:true})}
-$('opts').onclick=e=>{const b=e.target.closest('button');if(b){sel=-1;setX(b.dataset.k)}};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='more'){more=!more;drawOpts();setX(S.x);return}sel=-1;setX(b.dataset.k)};
 $('ppl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='group'){sel=-1;fillDetail(null);setX('group')}else{sel=+b.dataset.i;fillDetail(FACES[sel],`${sel+1}번`);setX(FACES[sel].k)}};
 $('back').onclick=$('home2').onclick=()=>show('home');
 $('get').onclick=async()=>{if(!EX[S.x])return;await data;if(!V.length)return;S.seen=[];pick();envelope()};
@@ -301,9 +326,11 @@ $('get').onclick=async()=>{if(!EX[S.x])return;await data;if(!V.length)return;S.s
 const score=v=>{const w=EX[S.x].w;let s=0;for(const d in w)for(const c in w[d])if(v[d].includes(c))s+=w[d][c]/v[d].length**.5;return s};
 function pick(){if(S.seen.length>=V.length)S.seen=[];
  const c=V.map((v,i)=>[score(v),Math.random(),i]).filter(x=>!S.seen.includes(x[2])).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,14);
- S.v=c[Math.floor(Math.random()*c.length)][2];S.seen.push(S.v);pi=Math.floor(Math.random()*V[S.v].ph.length)}
-const P=()=>V[S.v].ph;
-function envelope(){show('draw');back(P()[(pi+2)%P().length]);$('my').textContent=EX[S.x].e;$('pp').style.backgroundImage=`url(../p/${P()[pi]}.jpg)`;$('env').className='';$('env').disabled=false;render()}
+ S.v=c[Math.floor(Math.random()*c.length)][2];S.seen.push(S.v);
+ const v=V[S.v],ex=PH2.filter(([,m])=>[...m].some(t=>v.mood.includes(t))).map(x=>x[0]).sort(()=>Math.random()-.5).slice(0,4);
+ S.ph=[...v.ph,...ex].sort(()=>Math.random()-.5);pi=0}
+const P=()=>S.ph;
+function envelope(){show('draw');back(P()[(pi+2)%P().length]);$('my').textContent=EX[S.x].e;$('pp').style.backgroundImage=`url(${PHOTO(P()[pi])})`;$('env').className='';$('env').disabled=false;render()}
 $('env').onclick=async()=>{$('env').disabled=true;$('env').className='o';const r=matchMedia('(prefers-reduced-motion:reduce)').matches;
  await Promise.all([ready,new Promise(f=>setTimeout(f,r?0:1350))]);result()};
 const nm=()=>$('name').value.trim(),who=()=>nm()||(S.x==='group'?'우리':'');
