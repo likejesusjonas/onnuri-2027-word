@@ -181,7 +181,7 @@ const data=fetch('verses.json').then(r=>r.json()).then(d=>{V=d.filter(v=>!DIM.ha
 let ai=null;
 function loadAI(){return ai||(ai=new Promise((ok,no)=>{const go=async()=>{try{const f=window.faceapi;
   try{if(!(await f.tf.setBackend('webgl')))await f.tf.setBackend('cpu')}catch{await f.tf.setBackend('cpu')}
-  await f.tf.ready();await Promise.all([f.nets.tinyFaceDetector.loadFromUri('model'),f.nets.faceLandmark68Net.loadFromUri('model'),f.nets.faceExpressionNet.loadFromUri('model')]);ok(f)}catch(e){ai=null;no(e)}};
+  await f.tf.ready();try{f.tf.env().set('WEBGL_DELETE_TEXTURE_THRESHOLD',0)}catch{}await Promise.all([f.nets.tinyFaceDetector.loadFromUri('model'),f.nets.faceLandmark68Net.loadFromUri('model'),f.nets.faceExpressionNet.loadFromUri('model')]);ok(f)}catch(e){ai=null;no(e)}};
  if(window.faceapi)go();else addEventListener('load',()=>window.faceapi?go():(ai=null,no(Error('no lib'))),{once:true})}))}
 addEventListener('load',()=>loadAI().catch(()=>{}));
 
@@ -239,8 +239,8 @@ function groupState(fs,v){const w={mood:{},topic:{},want:{}},cnt={};
 async function readFace(file){
  const u=URL.createObjectURL(file),i=await new Promise((r,j)=>{const x=new Image();x.onload=()=>r(x);x.onerror=j;x.src=u});
  // 큰 사진은 줄여서 읽는다 (회전 정보는 브라우저가 반영)
- const k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
- URL.revokeObjectURL(u);face=c;toonC=null;toonP=null;$('shot').src=c.toDataURL('image/jpeg',.85);
+ const k=Math.min(1,(MOBILE?1200:1400)/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+ URL.revokeObjectURL(u);face=c;toonC=null;toonP=null;aiTried=false;$('shot').src=c.toDataURL('image/jpeg',.85);
  const f=await loadAI(),opt=s=>new f.TinyFaceDetectorOptions({inputSize:s,scoreThreshold:.4});
  let r=await f.detectAllFaces(c,opt(512)).withFaceLandmarks().withFaceExpressions();
  if(r.length!==1){$('st').textContent='여러 얼굴을 꼼꼼히 찾고 있어요';const r2=await f.detectAllFaces(c,opt(736)).withFaceLandmarks().withFaceExpressions();if(r2.length>r.length)r=r2}
@@ -298,7 +298,7 @@ $('back').onclick=$('home2').onclick=()=>show('home');
 // 사진을 애니메이션풍으로: 붓질처럼 뭉개는 쿠와하라 필터 + 셀 음영 + 펜 선(XDoG)
 // 모든 계산은 이 기기 안에서만 한다
 function toon(src,mk,o0){const TH=o0?.th??.008,SH=o0?.sh??120,KR=o0?.kr??260;
- const W0=src.width,H0=src.height,k=Math.min(1,900/Math.max(W0,H0)),W=Math.round(W0*k),H=Math.round(H0*k);
+ const W0=src.width,H0=src.height,k=Math.min(1,(MOBILE?720:900)/Math.max(W0,H0)),W=Math.round(W0*k),H=Math.round(H0*k);
  const c=mk(W,H),x=c.getContext('2d');x.drawImage(src,0,0,W,H);
  const id=x.getImageData(0,0,W,H),d=id.data,N=W*H;
  const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),L=new Float32Array(N);
@@ -348,32 +348,44 @@ const ANIME=(()=>{
    if(m.s.length===4)t=m.s[1]===1&&m.s[2]===3?t.transpose([2,3,0,1]):t.transpose([2,3,1,0]); // 깊이별 합성곱은 [kh,kw,C,1], 나머지는 [kh,kw,in,out]
    W[m.n]=t}
   return W}
- function run(tf,W,x){ // x: [1,H,W,3], 값 범위 -1..1
-  const gn=(x,p)=>{const {mean,variance}=tf.moments(x,[1,2,3],true);return x.sub(mean).div(variance.add(1e-5).sqrt()).mul(W[p+'.weight']).add(W[p+'.bias'])};
+ // 아이폰 메모리를 넘지 않도록 층마다 앞 결과를 바로 지운다
+ function run(tf,W,x){
+  const gn=(x,p)=>{const {mean,variance}=tf.moments(x,[1,2,3],true);return x.sub(mean).mul(variance.add(1e-5).rsqrt()).mul(W[p+'.weight']).add(W[p+'.bias'])};
   const pad=(x,p)=>{if(!p)return x;const[l,r,t,b]=Array.isArray(p)?p:[p,p,p,p];return tf.mirrorPad(x,[[0,0],[t,b],[l,r],[0,0]],'reflect')};
   const conv=(x,p,s=1)=>{const w=W[p+'.weight'];let y=w.shape[3]===1&&w.shape[2]!==1&&w.shape[0]===3&&W[p+'.bias']?tf.depthwiseConv2d(x,w,s,'valid'):tf.conv2d(x,w,s,'valid');if(W[p+'.bias'])y=y.add(W[p+'.bias']);return y};
   const cnl=(x,p,k=3,s=1,pd)=>tf.leakyRelu(gn(conv(pad(x,pd??(k-1)/2),p+'.1',s),p+'.2'),.2);
   const irb=(x,p,res)=>{let y=cnl(x,p+'.layers.0',1);y=cnl(y,p+'.layers.1');y=conv(y,p+'.layers.2');y=gn(y,p+'.layers.3');return res?x.add(y):y};
-  return tf.tidy(()=>{const H=x.shape[1],Wd=x.shape[2];
-   let o=cnl(x,'block_a.0',7);o=cnl(o,'block_a.1',3,2,[0,1,0,1]);o=cnl(o,'block_a.2');const hs=[o.shape[1],o.shape[2]];
-   o=cnl(o,'block_b.0',3,2,[0,1,0,1]);o=cnl(o,'block_b.1');
-   o=cnl(o,'block_c.0');o=irb(o,'block_c.1',false);o=irb(o,'block_c.2',true);o=irb(o,'block_c.3',true);o=irb(o,'block_c.4',true);o=cnl(o,'block_c.5');
-   o=tf.image.resizeBilinear(o,hs,true);o=cnl(o,'block_d.0');o=cnl(o,'block_d.1');
-   o=tf.image.resizeBilinear(o,[H,Wd],true);o=cnl(o,'block_e.0');o=cnl(o,'block_e.1');o=cnl(o,'block_e.2',7);
-   return tf.tanh(tf.conv2d(o,W['out_layer.0.weight'],1,'valid'))})}
+  const H=x.shape[1],Wd=x.shape[2];let o=x;
+  const step=f=>{const n=tf.tidy(()=>f(o));if(o!==x)o.dispose();o=n};
+  step(o=>cnl(o,'block_a.0',7));step(o=>cnl(o,'block_a.1',3,2,[0,1,0,1]));step(o=>cnl(o,'block_a.2'));const hs=[o.shape[1],o.shape[2]];
+  step(o=>cnl(o,'block_b.0',3,2,[0,1,0,1]));step(o=>cnl(o,'block_b.1'));
+  step(o=>cnl(o,'block_c.0'));step(o=>irb(o,'block_c.1',false));step(o=>irb(o,'block_c.2',true));step(o=>irb(o,'block_c.3',true));step(o=>irb(o,'block_c.4',true));step(o=>cnl(o,'block_c.5'));
+  step(o=>tf.image.resizeBilinear(o,hs,true));step(o=>cnl(o,'block_d.0'));step(o=>cnl(o,'block_d.1'));
+  step(o=>tf.image.resizeBilinear(o,[H,Wd],true));step(o=>cnl(o,'block_e.0'));step(o=>cnl(o,'block_e.1'));step(o=>cnl(o,'block_e.2',7));
+  step(o=>tf.tanh(tf.conv2d(o,W['out_layer.0.weight'],1,'valid')));
+  return o}
  return {load,run}})();
-// 애니메이션 AI 모델은 WebGL이 될 때만 쓴다. 안 되면 위의 필터로 그린다
-let AW=null;
-async function animeRun(src){const f=await loadAI(),tf=f.tf;if(tf.getBackend()!=='webgl')return null;
+// 애니메이션 AI 모델은 WebGL이 될 때만, 카드를 먼저 보여 준 뒤에 돌린다
+// 돌리다 페이지가 꺼진 적이 있는 기기에서는 다시 돌리지 않고 필터만 쓴다
+const CRASH='face-word-anime-crash',ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let AW=null,aiTried=false;
+async function animeRun(src){if(ls.get(CRASH))return null;const f=await loadAI(),tf=f.tf;if(tf.getBackend()!=='webgl')return null;
+ tf.env().set('WEBGL_DELETE_TEXTURE_THRESHOLD',0);
  if(!AW){const[m,b]=await Promise.all([fetch('model/anime.json').then(r=>r.json()),fetch('model/anime.bin').then(r=>r.arrayBuffer())]);AW=ANIME.load(tf,m,b)}
- const k=Math.min(1,640/Math.max(src.width,src.height)),w=Math.max(64,Math.round(src.width*k/4)*4),h=Math.max(64,Math.round(src.height*k/4)*4);
- const x=tf.tidy(()=>tf.image.resizeBilinear(tf.browser.fromPixels(src),[h,w]).toFloat().div(127.5).sub(1).expandDims(0));
- const y=ANIME.run(tf,AW,x);x.dispose();
- const o=tf.tidy(()=>y.squeeze().add(1).mul(127.5).clipByValue(0,255).toInt());y.dispose();
- const v=tf.tidy(()=>tf.moments(o.toFloat()).variance.dataSync()[0]);
- const c=mkC(w,h);await tf.browser.toPixels(o,c);o.dispose();return v>30?c:null}
-const makeToon=()=>toonP||(toonP=(async()=>{let r=null;try{r=await Promise.race([animeRun(face),new Promise(z=>setTimeout(()=>z(null),40000))])}catch{r=null}
- if(!r){await new Promise(z=>setTimeout(z,30));try{r=toon(face,mkC)}catch{r=null}}toonC=r;return r})());
+ const S0=MOBILE?384:512,k=Math.min(1,S0/Math.max(src.width,src.height)),w=Math.max(64,Math.round(src.width*k/4)*4),h=Math.max(64,Math.round(src.height*k/4)*4);
+ ls.set(CRASH,'1');
+ try{const x=tf.tidy(()=>tf.image.resizeBilinear(tf.browser.fromPixels(src),[h,w]).toFloat().div(127.5).sub(1).expandDims(0));
+  const y=ANIME.run(tf,AW,x);x.dispose();
+  const o=tf.tidy(()=>y.squeeze().add(1).mul(127.5).clipByValue(0,255).toInt());y.dispose();
+  const v=tf.tidy(()=>tf.moments(o.toFloat()).variance.dataSync()[0]);
+  const c=mkC(w,h);await tf.browser.toPixels(o,c);o.dispose();return v>30?c:null}
+ finally{ls.set(CRASH,null)}}
+// 먼저 필터로 빠르게 그리고, 카드가 나온 뒤에 AI로 더 곱게 다시 그린다
+const makeToon=()=>toonP||(toonP=new Promise(z=>setTimeout(()=>{try{toonC=toon(face,mkC)}catch{toonC=null}z(toonC)},30)));
+function upgradeAI(){if(aiTried||!face||ls.get(CRASH))return;aiTried=true;const f0=face;
+ setTimeout(async()=>{if(mine==='toon')msg('애니메이션을 더 곱게 다시 그리는 중이에요.');let c=null;try{c=await Promise.race([animeRun(f0),new Promise(z=>setTimeout(()=>z(null),40000))])}catch{c=null}
+  if(face!==f0)return;if(c){toonC=c;if(mine==='toon'){await render();msg('AI 애니메이션으로 다시 그렸어요.')}}else if(mine==='toon')msg('카드를 길게 눌러도 저장할 수 있어요.')},600)}
 $('get').onclick=async()=>{if(!EX[S.x])return;await data;if(!V.length)return;S.seen=[];pick();if(face)makeToon();envelope()};
 
 // 말씀 고르기: 표정 점수 상위 14개 중 무작위, 이미 본 구절은 빼고
@@ -386,7 +398,7 @@ function envelope(){show('draw');back(P()[(pi+2)%P().length]);$('my').textConten
 $('env').onclick=async()=>{$('env').disabled=true;$('env').className='o';const r=matchMedia('(prefers-reduced-motion:reduce)').matches;
  await Promise.all([ready,new Promise(f=>setTimeout(f,r?0:1350))]);result()};
 const nm=()=>$('name').value.trim(),who=()=>nm()||(S.x==='group'?'우리':'');
-function result(){show('res');back(P()[pi],true);const v=V[S.v];$('m1').textContent=v.med;$('m2').textContent=v.pray;$('m3').textContent=v.act;$('med').open=false;$('rt').textContent=(nm()?nm()+'의 ':S.x==='group'?'우리의 ':'나의 ')+'오늘 말씀';$('rt').focus({preventScroll:true})}
+function result(){show('res');upgradeAI();back(P()[pi],true);const v=V[S.v];$('m1').textContent=v.med;$('m2').textContent=v.pray;$('m3').textContent=v.act;$('med').open=false;$('rt').textContent=(nm()?nm()+'의 ':S.x==='group'?'우리의 ':'나의 ')+'오늘 말씀';$('rt').focus({preventScroll:true})}
 
 // 카드 그리기 (2027 말씀 뽑기 카드와 같은 틀, 오른쪽 위에 오늘 날짜와 표정)
 const B='Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif',F='"Noto Serif KR","AppleMyungjo","Noto Serif CJK KR",serif';
@@ -422,7 +434,7 @@ function render(){const g=++gen;return ready=(async()=>{const v=V[S.v],n=v.ph[pi
 const size=async b=>{if(story===b)return;story=b;$('s4').setAttribute('aria-pressed',!b);$('s9').setAttribute('aria-pressed',b);await render()};
 $('s4').onclick=()=>size(false);$('s9').onclick=()=>size(true);
 const setBg=m=>{mine=m;$('b1').setAttribute('aria-pressed',!m);$('b2').setAttribute('aria-pressed',m==='me');$('b3').setAttribute('aria-pressed',m==='toon');$('swap').hidden=!!m};
-const bg=m=>{if(mine===m)return;setBg(m);if(m==='toon'&&!toonC)msg('애니메이션으로 그리는 중이에요. 처음 한 번은 조금 걸려요.');render().then(()=>msg('카드를 길게 눌러도 저장할 수 있어요.'))};
+const bg=m=>{if(mine===m)return;setBg(m);if(m==='toon'&&!toonC)msg('애니메이션으로 그리는 중이에요.');render().then(()=>msg('카드를 길게 눌러도 저장할 수 있어요.'))};
 $('b1').onclick=()=>bg('');$('b2').onclick=()=>bg('me');$('b3').onclick=()=>bg('toon');
 $('swap').onclick=()=>{pi=(pi+1)%P().length;back(P()[pi],true);render()};
 
