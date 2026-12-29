@@ -44,15 +44,25 @@ small{font-size:13px}
 @keyframes sc{from{top:-30%}to{top:100%}}
 #scan h2{font-size:clamp(26px,7vw,34px)}
 
-#face h2{font-size:clamp(30px,8.4vw,42px);margin:6px 0 6px}
-#fe{font-size:64px;line-height:1.1;margin-top:28px}
-#say{font-size:18px;margin:0 0 18px}
+#face h2{font-size:clamp(26px,7.4vw,38px);margin:2px 0 0}
+#fe{font-size:46px;line-height:1.1}
+#top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:14px 0 10px}
+#pv{width:104px;height:104px;border-radius:22px;display:block;background:var(--g)}
+#top.g{grid-template-columns:minmax(0,1fr)}#top.g #pv{width:100%;height:auto;border-radius:16px}
+#face h3{font-size:15px;margin:18px 0 8px;opacity:.85}
+#reads{margin:10px 0 0;padding-left:1.1em;font-size:15px}#reads li{margin:2px 0}
+#ppl{display:grid;gap:8px}
+.pr{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--g);border:1px solid rgba(255,255,255,.5);border-radius:18px;padding:8px 12px;font-weight:600}
+.pr .th{width:48px;height:48px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.12)}
+.pr small{display:block;font-weight:500;opacity:.85}.pr[aria-pressed=true]{background:#fff;color:#14181b}
+#vibe .vc{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:4px 12px;margin:0 6px 6px 0;font-size:14px;background:var(--g)}
+#say{font-size:17px;margin:0 0 8px}
 #bars{display:grid;gap:10px;margin:0 0 6px}
 .br{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:15px}
 .br i{display:block;height:10px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.br i b{display:block;height:100%;background:var(--sun);border-radius:9px}
 .br span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #note{font-size:14px;opacity:.85;margin:6px 0 0}
-#face .go{margin-top:auto}
+#get{margin-top:18px}
 #pickh{font-weight:700;margin:18px 0 8px}
 #opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #opts button{background:var(--g);border:1px solid rgba(255,255,255,.55);border-radius:18px;min-height:58px;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:16px;text-align:left}
@@ -86,9 +96,9 @@ small{font-size:13px}
 <section id="home">
 <div id="ch">온누리교회</div>
 <h1>오늘의 <span>표정 말씀</span></h1>
-<p>오늘 내 얼굴을 한 장 찍으면, 그 표정에 맞는 말씀을 카드로 드려요.</p>
+<p>오늘 내 얼굴을 한 장 찍으면, 그 표정에 맞는 말씀을 카드로 드려요. 여럿이 함께 찍어도 돼요.</p>
 <label for="name">이름이나 닉네임 (선택)</label>
-<input id="name" maxlength="8" autocomplete="off" placeholder="카드에 적을 이름">
+<input id="name" maxlength="8" autocomplete="off" placeholder="카드에 적을 이름 (예: 우리 가족)">
 <label class="go" for="cam">📸 내 표정 찍기</label>
 <input class="vh" id="cam" type="file" accept="image/*" capture="user">
 <div class="alt"><label class="ln" for="gal" style="display:flex;align-items:center;cursor:pointer">앨범에서 고르기</label><input class="vh" id="gal" type="file" accept="image/*"><button class="ln" id="self">표정 직접 고르기</button></div>
@@ -103,14 +113,15 @@ small{font-size:13px}
 
 <section id="face" hidden>
 <div><button class="ln" id="back" style="padding-left:0">처음으로</button></div>
-<div id="fe" aria-hidden="true"></div>
-<h2 id="ft" tabindex="-1"></h2>
+<div id="top"><canvas id="pv" width="208" height="208" aria-hidden="true"></canvas><div><div id="fe" aria-hidden="true"></div><h2 id="ft" tabindex="-1"></h2></div></div>
 <p id="say"></p>
-<div id="bars"></div>
+<div id="ppl"></div>
+<div id="vibe" hidden><h3>사진 분위기</h3><div id="vc"></div></div>
+<div id="detail" hidden><h3 id="dh">표정 성분</h3><div id="bars"></div><h3>얼굴에서 읽은 것</h3><div id="meters"></div><ul id="reads"></ul></div>
 <p id="note"></p>
 <p id="pickh">표정이 다르면 골라 주세요</p>
 <div id="opts"></div>
-<button class="go" id="get" style="margin-top:18px">이 표정에 맞는 말씀 받기</button>
+<button class="go" id="get">이 표정에 맞는 말씀 받기</button>
 </section>
 
 <section id="draw" hidden><h2>말씀이 도착했어요</h2><p id="my" aria-hidden="true"></p><button id="env" aria-label="봉투 열기"><span class="bk"></span><span class="pp" id="pp"></span><span class="ft"></span><span class="fl"></span></button><p>봉투를 눌러 열어 보세요</p></section>
@@ -119,7 +130,7 @@ small{font-size:13px}
 <h2 id="rt" tabindex="-1"></h2>
 <div id="car"></div>
 <div class="seg" role="group" aria-label="카드 크기"><button id="s4" aria-pressed="true">피드 4:5</button><button id="s9" aria-pressed="false">스토리 9:16</button></div>
-<div class="seg" role="group" aria-label="카드 배경" id="bgs"><button id="b3" aria-pressed="true">애니 얼굴</button><button id="b2" aria-pressed="false">내 얼굴</button><button id="b1" aria-pressed="false">풍경</button></div>
+<div class="seg" role="group" aria-label="카드 배경" id="bgs"><button id="b3" aria-pressed="true">애니메이션</button><button id="b2" aria-pressed="false">찍은 사진</button><button id="b1" aria-pressed="false">풍경</button></div>
 <button class="go" id="save">카드 저장</button>
 <div class="two"><button id="share" hidden>공유하기</button><button id="swap">사진 바꾸기</button><button id="copy">말씀 복사</button><button id="again">다른 말씀 보기</button><button id="home2">다시 찍기</button></div>
 <p id="msg" role="status">카드를 길게 눌러도 저장할 수 있어요.</p>
@@ -140,11 +151,23 @@ const EX={
  fearful:{e:'😟',n:'걱정 어린 얼굴',say:'걱정이 얼굴에 살짝 비쳐요. 두려움 대신 평안을 주는 말씀을 골랐어요.',w:{mood:{a:3},want:{v:1,c:1}}},
  surprised:{e:'😮',n:'놀란 얼굴',say:'눈이 동그래졌어요. 새 일을 행하시는 하나님을 기대하게 하는 말씀을 골랐어요.',w:{mood:{e:3,g:1}}},
  disgusted:{e:'😣',n:'찌푸린 얼굴',say:'오늘 뭔가 마음에 걸리는 게 있나 봐요. 짐을 맡기게 하는 말씀을 골랐어요.',w:{mood:{t:2,l:1},topic:{r:1},want:{c:1}}},
- tired:{e:'😪',n:'피곤한 얼굴',say:'많이 지쳐 보여요. 쉼과 새 힘을 주는 말씀을 골랐어요.',w:{mood:{t:3},want:{c:2}}}
+ tired:{e:'😪',n:'피곤한 얼굴',say:'많이 지쳐 보여요. 쉼과 새 힘을 주는 말씀을 골랐어요.',w:{mood:{t:3},want:{c:2}}},
+ // 눈·입·눈썹까지 보고 나누는 세부 표정
+ laugh:{e:'😆',n:'활짝 웃는 얼굴',say:'입까지 활짝 웃고 있어요. 이 기쁨을 주신 분께 감사하게 하는 말씀을 골랐어요.',w:{mood:{g:3,e:2},want:{x:1}}},
+ smile:{e:'🙂',n:'잔잔하게 미소 짓는 얼굴',say:'입가에 잔잔한 미소가 있어요. 오늘의 평안을 붙들게 하는 말씀을 골랐어요.',w:{mood:{g:3,e:1}}},
+ tiredSmile:{e:'🥹',n:'웃고 있지만 조금 지친 얼굴',say:'웃고 있지만 눈가에 피곤함이 보여요. 쉼과 위로를 주는 말씀을 골랐어요.',w:{mood:{t:2,g:1},want:{c:2}}},
+ sleepy:{e:'😴',n:'졸리고 피곤한 얼굴',say:'눈꺼풀이 많이 무거워 보여요. 쉼과 새 힘을 주는 말씀을 골랐어요.',w:{mood:{t:3},want:{c:2}}},
+ thinking:{e:'🤔',n:'골똘히 생각하는 얼굴',say:'미간에 생각이 담겨 있어요. 갈 길을 비춰 줄 말씀을 골랐어요.',w:{mood:{a:1,e:1},want:{w:3}}},
+ curious:{e:'🧐',n:'갸우뚱한 얼굴',say:'고개를 살짝 기울였네요. 궁금한 마음에 답이 되는 말씀을 골랐어요.',w:{mood:{e:2},want:{w:2}}},
+ sadLight:{e:'😕',n:'살짝 시무룩한 얼굴',say:'조금 시무룩해 보여요. 마음을 토닥여 줄 말씀을 골랐어요.',w:{mood:{l:2,t:1},want:{c:2}}},
+ joySurprise:{e:'🤩',n:'반갑게 놀란 얼굴',say:'좋은 일로 놀란 것 같아요. 새 일을 기대하게 하는 말씀을 골랐어요.',w:{mood:{e:3,g:2}}},
+ tense:{e:'😬',n:'긴장한 얼굴',say:'얼굴에 긴장이 조금 보여요. 담대함을 주는 말씀을 골랐어요.',w:{mood:{a:3},want:{v:2}}}
 };
+const KO={happy:'기쁨',neutral:'담담함',sad:'슬픔',angry:'화',fearful:'두려움',surprised:'놀람',disgusted:'불편함'};
+const nameOf=k=>EX[k].n.replace(/ 얼굴(들)?$/,'');
 const ORDER=['happy','neutral','sad','tired','fearful','angry','surprised','disgusted'];
 const DIM=new Set(['디모데전서 4:12','전도서 12:1 상','시편 71:18','이사야 46:4','시편 92:14','신명기 6:6-7 상','잠언 22:6']); // 나이·형편을 전제한 구절은 뺀다
-let V=[],S={x:'',v:-1,seen:[]},story=false,mine='',toonC=null,toonP=null,blob=null,url='',gen=0,pi=0,face=null,faceBox=null;
+let V=[],S={x:'',v:-1,seen:[]},story=false,mine='',toonC=null,toonP=null,blob=null,url='',gen=0,pi=0,face=null,faceBox=null,FACES=[],VIBE=null,sel=-1;
 
 // 배경 사진
 const IM={},img=n=>IM[n]||(IM[n]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{delete IM[n];r(null)};i.src=`../p/${n}.jpg`}));
@@ -158,40 +181,118 @@ const data=fetch('verses.json').then(r=>r.json()).then(d=>{V=d.filter(v=>!DIM.ha
 let ai=null;
 function loadAI(){return ai||(ai=new Promise((ok,no)=>{const go=async()=>{try{const f=window.faceapi;
   try{if(!(await f.tf.setBackend('webgl')))await f.tf.setBackend('cpu')}catch{await f.tf.setBackend('cpu')}
-  await f.tf.ready();await Promise.all([f.nets.tinyFaceDetector.loadFromUri('model'),f.nets.faceExpressionNet.loadFromUri('model')]);ok(f)}catch(e){ai=null;no(e)}};
+  await f.tf.ready();await Promise.all([f.nets.tinyFaceDetector.loadFromUri('model'),f.nets.faceLandmark68Net.loadFromUri('model'),f.nets.faceExpressionNet.loadFromUri('model')]);ok(f)}catch(e){ai=null;no(e)}};
  if(window.faceapi)go();else addEventListener('load',()=>window.faceapi?go():(ai=null,no(Error('no lib'))),{once:true})}))}
 addEventListener('load',()=>loadAI().catch(()=>{}));
+
+// 얼굴 68개 점으로 눈·입·눈썹·고개를 잰다 (0~1)
+function feats(p,E){const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),c=(i,j)=>{let x=0,y=0;for(let k=i;k<j;k++){x+=p[k].x;y+=p[k].y}return{x:x/(j-i),y:y/(j-i)}},cl=v=>Math.max(0,Math.min(1,v));
+ const ear=o=>(D(p[o+1],p[o+5])+D(p[o+2],p[o+4]))/(2*D(p[o],p[o+3])),L=c(36,42),R=c(42,48),io=D(L,R),mw=D(p[48],p[54]);
+ const brow=(((L.y-(p[19].y+p[20].y)/2)+(R.y-(p[23].y+p[24].y)/2))/2)/io,inner=D(p[21],p[22])/io;
+ return {smile:cl(.5*(E.happy||0)+.5*cl((mw/io-.74)/.26)),eye:cl(((ear(36)+ear(42))/2-.18)/.18),open:cl(D(p[62],p[66])/mw/.35),brow:cl((brow-.26)/.2),furrow:cl((.56-inner)/.12),tilt:Math.atan2(R.y-L.y,R.x-L.x)*180/Math.PI}}
+// 7가지 감정 확률 + 얼굴 측정값으로 세부 표정을 정한다
+function classify(E,F){const g=k=>E[k]||0;
+ if(g('happy')>=.5){if(F.open>.45||F.smile>.8)return'laugh';if(F.eye<.35||g('sad')>.12)return'tiredSmile';return'smile'}
+ if(F.eye<.28&&g('surprised')<.3&&g('fearful')<.3)return'sleepy';
+ if(g('surprised')>=.4)return g('happy')>.12?'joySurprise':'surprised';
+ if(g('sad')>=.45)return g('sad')>.8?'sad':'sadLight';
+ if(g('angry')>=.4)return'angry';
+ if(g('fearful')>=.35)return F.furrow>.5||F.open<.2?'tense':'fearful';
+ if(g('disgusted')>=.35)return'disgusted';
+ if(F.furrow>.6||F.brow<.15)return'thinking';
+ if(Math.abs(F.tilt)>13)return'curious';
+ if(g('happy')>.2||F.smile>.55)return'smile';
+ if(F.eye<.38)return'tired';
+ return'neutral'}
+function reads(F,E){const r=[],t=Object.entries(E).sort((a,b)=>b[1]-a[1]);
+ if(F.smile>.6)r.push('입꼬리가 올라가 있어요');else if(F.smile<.2)r.push('입가에 미소는 거의 없어요');
+ if(F.open>.5)r.push('입이 크게 벌어져 있어요');
+ if(F.eye<.35)r.push('눈이 살짝 감겨 있어요');else if(F.eye>.85)r.push('눈을 크게 뜨고 있어요');
+ if(F.furrow>.6)r.push('미간에 힘이 들어가 있어요');
+ if(F.brow>.85)r.push('눈썹이 올라가 있어요');else if(F.brow<.15)r.push('눈썹이 내려와 있어요');
+ if(Math.abs(F.tilt)>13)r.push('고개를 살짝 기울이고 있어요');
+ if(t[1]&&t[1][1]>.12)r.push(`${KO[t[0][0]]} 사이로 ${KO[t[1][0]]}도 ${Math.round(t[1][1]*100)}% 섞여 있어요`);
+ return r}
+// 사진 분위기: 밝기, 색 온도, 화사함, 사람들 사이 거리
+function vibe(c,fs){const s=document.createElement('canvas'),k=96/Math.max(c.width,c.height);s.width=Math.max(1,Math.round(c.width*k));s.height=Math.max(1,Math.round(c.height*k));const x=s.getContext('2d');x.drawImage(c,0,0,s.width,s.height);
+ const d=x.getImageData(0,0,s.width,s.height).data,n=d.length/4;let L=0,Wm=0,a=0,b=0,a2=0,b2=0;
+ for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,bl=d[i+2]/255,rg=r-g,yb=(r+g)/2-bl;L+=.299*r+.587*g+.114*bl;Wm+=r-bl;a+=rg;b+=yb;a2+=rg*rg;b2+=yb*yb}
+ L/=n;Wm/=n;a/=n;b/=n;const col=Math.sqrt(a2/n-a*a+b2/n-b*b)+.3*Math.hypot(a,b);
+ let close=null;if(fs.length>1){let t=0;for(const p of fs){let m=1e9;for(const q of fs)if(p!==q)m=Math.min(m,Math.hypot(p.cx-q.cx,p.cy-q.cy));t+=m/p.w}close=t/fs.length}
+ return {L,Wm,col,close,n:fs.length}}
+function vibeW(v){const w={mood:{},topic:{},want:{}},t=[],add=(d,k,x)=>w[d][k]=(w[d][k]||0)+x;
+ if(v.L>.56){t.push('밝은 사진');add('mood','g',1)}else if(v.L<.33){t.push('어둑하고 은은한 사진');add('mood','l',.5);add('want','c',.5)}else t.push('차분한 밝기');
+ if(v.Wm>.07){t.push('따뜻한 색감');add('mood','g',.5)}else if(v.Wm<-.03){t.push('푸르고 시원한 색감');add('mood','e',.3)}
+ if(v.col>.32){t.push('화사한 색');add('mood','e',1)}else if(v.col<.14){t.push('잔잔한 색');add('mood','t',.3)}
+ if(v.close!=null){if(v.close<2.3){t.push('서로 가까이 붙어 있어요');add('topic','r',1.5);add('topic','h',1)}else{t.push('조금씩 떨어져 있어요');add('topic','r',.5)}}
+ if(v.n>=3){t.push(`${v.n}명이 함께`);add('want','x',.3)}
+ return {w,t}}
+function groupState(fs,v){const w={mood:{},topic:{},want:{}},cnt={};
+ for(const f of fs){cnt[f.k]=(cnt[f.k]||0)+1;const d=EX[f.k].w;for(const a in d)for(const b in d[a])w[a][b]=(w[a][b]||0)+d[a][b]/fs.length}
+ const vw=vibeW(v);for(const a in vw.w)for(const b in vw.w[a])w[a][b]=(w[a][b]||0)+vw.w[a][b];
+ const bright=['laugh','smile','happy','joySurprise'],heavy=['sad','sadLight','tired','sleepy','tiredSmile','angry','disgusted','tense','fearful'];
+ const nb=fs.filter(f=>bright.includes(f.k)).length,nh=fs.filter(f=>heavy.includes(f.k)).length,N=fs.length;
+ const n=nb===N?'다 함께 웃는 얼굴들':nb>N/2?'대체로 밝은 얼굴들':nh>N/2?'조금씩 지친 얼굴들':'저마다 다른 얼굴들';
+ const sum=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,c])=>`${nameOf(k)} 사람 ${c}명`).join(', ');
+ EX.group={e:fs.slice(0,4).map(f=>EX[f.k].e).join(''),n,say:`${N}명의 얼굴을 읽었어요. ${sum}. 사진 분위기까지 담아 함께 받을 말씀을 골랐어요.`,w,chips:vw.t}}
 
 async function readFace(file){
  const u=URL.createObjectURL(file),i=await new Promise((r,j)=>{const x=new Image();x.onload=()=>r(x);x.onerror=j;x.src=u});
  // 큰 사진은 줄여서 읽는다 (회전 정보는 브라우저가 반영)
- const k=Math.min(1,1280/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+ const k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
  URL.revokeObjectURL(u);face=c;toonC=null;toonP=null;$('shot').src=c.toDataURL('image/jpeg',.85);
- const f=await loadAI();let r=[];
- for(const s of [416,608]){r=await f.detectAllFaces(c,new f.TinyFaceDetectorOptions({inputSize:s,scoreThreshold:.35})).withFaceExpressions();if(r.length)break}
+ const f=await loadAI(),opt=s=>new f.TinyFaceDetectorOptions({inputSize:s,scoreThreshold:.4});
+ let r=await f.detectAllFaces(c,opt(512)).withFaceLandmarks().withFaceExpressions();
+ if(r.length!==1){$('st').textContent='여러 얼굴을 꼼꼼히 찾고 있어요';const r2=await f.detectAllFaces(c,opt(736)).withFaceLandmarks().withFaceExpressions();if(r2.length>r.length)r=r2}
  if(!r.length)return null;
- const b=r.sort((a,b)=>b.detection.box.area-a.detection.box.area)[0];faceBox=b.detection.box;return b.expressions}
+ const wmax=Math.max(...r.map(x=>x.detection.box.width));
+ let fs=r.filter(x=>x.detection.box.width>=wmax*.35).sort((a,b)=>b.detection.box.width-a.detection.box.width).slice(0,8).map(x=>{const b=x.detection.box,E={...x.expressions},F=feats(x.landmarks.positions,E);
+  return {E,F,k:classify(E,F),box:b,pts:x.landmarks.positions,cx:b.x+b.width/2,cy:b.y+b.height/2,w:b.width}}).sort((a,b)=>a.cx-b.cx);
+ for(const p of fs){const t=document.createElement('canvas');t.width=t.height=96;const m=p.w*1.5;t.getContext('2d').drawImage(c,p.cx-m/2,p.cy-m/2,m,m,0,0,96,96);p.thumb=t.toDataURL('image/jpeg',.8)}
+ const x0=Math.min(...fs.map(p=>p.box.x)),y0=Math.min(...fs.map(p=>p.box.y)),x1=Math.max(...fs.map(p=>p.box.x+p.box.width)),y1=Math.max(...fs.map(p=>p.box.y+p.box.height));
+ faceBox={x:x0,y:y0,width:x1-x0,height:y1-y0};
+ return {faces:fs,vibe:fs.length>1?vibe(c,fs):null}}
 
 async function onFile(e){const file=e.target.files?.[0];e.target.value='';if(!file)return;
  show('scan');$('st').textContent='표정을 읽고 있어요';back('sun',true);
- let ex=null;const t0=Date.now();
- try{ex=await readFace(file)}catch{ex=undefined}
+ let R=null;const t0=Date.now();
+ try{R=await readFace(file)}catch{R=undefined}
  await new Promise(r=>setTimeout(r,Math.max(0,1400-(Date.now()-t0))));
- if(ex===undefined){faceBox=null;result0(null,'표정 인식을 불러오지 못했어요. 아래에서 오늘 표정을 골라 주세요.');return}
- if(!ex){faceBox=null;result0(null,'얼굴을 찾지 못했어요. 밝은 곳에서 정면으로 다시 찍거나, 아래에서 골라 주세요.');return}
- const L=Object.entries(ex).filter(([k])=>EX[k]).sort((a,b)=>b[1]-a[1]);result0(L,'')}
+ if(R===undefined){faceBox=null;result0(null,'표정 인식을 불러오지 못했어요. 아래에서 오늘 표정을 골라 주세요.');return}
+ if(!R){faceBox=null;result0(null,'얼굴을 찾지 못했어요. 밝은 곳에서 정면으로 다시 찍거나, 아래에서 골라 주세요.');return}
+ result0(R,'')}
 $('cam').onchange=onFile;$('gal').onchange=onFile;
 $('self').onclick=()=>{face=null;faceBox=null;toonC=null;toonP=null;result0(null,'오늘 내 얼굴과 가장 닮은 표정을 골라 주세요.')};
 
-function setX(x){S.x=x;const d=EX[x];$('fe').textContent=d?d.e:'🙂';$('ft').textContent=d?`오늘은 ${d.n}이에요`:'오늘 표정은 어떤가요?';$('say').textContent=d?d.say:'';$('get').disabled=!d;$('get').style.opacity=d?'':'.4';
- for(const b of $('opts').children)b.setAttribute('aria-pressed',b.dataset.k===x)}
-function result0(L,note){show('face');back('lake',true);
- $('bars').innerHTML=L?L.slice(0,3).map(([k,p])=>`<div class="br"><span>${EX[k].e} ${EX[k].n.replace(' 얼굴','')}</span><i><b style="width:${Math.max(2,Math.round(p*100))}%"></b></i><span>${Math.round(p*100)}%</span></div>`).join(''):'';
- $('note').textContent=note||'얼굴 한 장으로 마음을 다 알 수는 없어요. 내 마음과 다르면 아래에서 바꿔 주세요.';
- $('opts').innerHTML=ORDER.map(k=>`<button data-k="${k}" aria-pressed="false"><i aria-hidden="true">${EX[k].e}</i>${EX[k].n.replace(' 얼굴','')}</button>`).join('');
- setX(L?L[0][0]:'');$('bgs').hidden=!face;setBg(face?'toon':'');
+// 미리보기: 찾은 얼굴에 점과 번호를 찍어 보여 준다
+function drawPv(){const cv=$('pv'),x=cv.getContext('2d');if(!face||!FACES.length){cv.hidden=true;return}cv.hidden=false;
+ const g=FACES.length>1;let sx,sy,sw,sh;
+ if(g){sx=0;sy=0;sw=face.width;sh=face.height;cv.width=720;cv.height=Math.round(720*sh/sw)}else{const p=FACES[0],m=p.w*1.7;sx=p.cx-m/2;sy=p.cy-m/2;sw=sh=m;cv.width=cv.height=208}
+ const k=cv.width/sw;x.drawImage(face,sx,sy,sw,sh,0,0,cv.width,cv.height);
+ FACES.forEach((p,i)=>{x.fillStyle='rgba(255,211,107,.9)';const rr=g?1.6:2.2;for(const q of p.pts){x.beginPath();x.arc((q.x-sx)*k,(q.y-sy)*k,rr,0,7);x.fill()}
+  if(g){const bx=(p.box.x-sx)*k,by=(p.box.y-sy)*k;x.font='700 22px Pretendard,sans-serif';x.fillStyle='#ffd36b';x.beginPath();x.arc(bx+4,by+4,16,0,7);x.fill();x.fillStyle='#14181b';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,bx+4,by+5);x.textAlign='left';x.textBaseline='alphabetic'}})}
+const pct=v=>Math.round(v*100)+'%';
+const bar=(l,v,t)=>`<div class="br"><span>${l}</span><i><b style="width:${Math.max(2,Math.round(v*100))}%"></b></i><span>${t??pct(v)}</span></div>`;
+function fillDetail(p,label){const D=$('detail');if(!p){D.hidden=true;return}D.hidden=false;$('dh').textContent=label?`${label} 표정 성분`:'표정 성분';
+ $('bars').innerHTML=Object.entries(p.E).sort((a,b)=>b[1]-a[1]).filter(([,v],i)=>i<4&&v>.02).map(([k,v])=>bar(KO[k],v)).join('');
+ $('meters').innerHTML=[['미소',p.F.smile],['눈 뜬 정도',p.F.eye],['입 벌림',p.F.open],['눈썹 높이',p.F.brow],['미간 힘',p.F.furrow]].map(([l,v])=>bar(l,v)).join('');
+ const r=reads(p.F,p.E);$('reads').innerHTML=r.map(t=>`<li>${t}</li>`).join('')}
+function setX(x){S.x=x;const d=EX[x];$('fe').textContent=d?d.e:'🙂';$('ft').textContent=d?(x==='group'?`오늘 우리는 ${d.n}이에요`:`오늘은 ${d.n}이에요`):'오늘 표정은 어떤가요?';$('say').textContent=d?d.say:'';$('get').disabled=!d;$('get').style.opacity=d?'':'.4';
+ for(const b of $('opts').children)b.setAttribute('aria-pressed',b.dataset.k===x);
+ for(const b of $('ppl').children)b.setAttribute('aria-pressed',x==='group'?b.dataset.k==='group':+b.dataset.i===sel);
+ $('get').textContent=x==='group'?'우리 표정에 맞는 말씀 받기':'이 표정에 맞는 말씀 받기'}
+function result0(R,note){show('face');back('lake',true);FACES=R?.faces||[];VIBE=R?.vibe||null;sel=-1;const g=FACES.length>1;
+ $('top').className=g?'g':'';drawPv();
+ if(g){groupState(FACES,VIBE);$('vc').innerHTML=EX.group.chips.map(t=>`<span class="vc">${t}</span>`).join('')}
+ $('vibe').hidden=!g;
+ $('ppl').innerHTML=g?[`<button class="pr" data-k="group"><span class="th">👥</span><span>다 함께<small>${FACES.length}명 표정과 사진 분위기로</small></span></button>`,...FACES.map((p,i)=>`<button class="pr" data-k="${p.k}" data-i="${i}"><img class="th" src="${p.thumb}" alt="${i+1}번 얼굴"><span>${i+1}번 ${EX[p.k].e} ${nameOf(p.k)}<small>${Object.entries(p.E).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(([,v])=>v>.05).map(([k,v])=>KO[k]+' '+pct(v)).join(' · ')}</small></span></button>`)].join(''):'';
+ fillDetail(FACES.length===1?FACES[0]:null);
+ $('note').textContent=note||(g?'사람마다 눌러 보면 그 사람 표정만으로 말씀을 받을 수도 있어요.':'얼굴 한 장으로 마음을 다 알 수는 없어요. 내 마음과 다르면 아래에서 바꿔 주세요.');
+ $('opts').innerHTML=ORDER.map(k=>`<button data-k="${k}" aria-pressed="false"><i aria-hidden="true">${EX[k].e}</i>${nameOf(k)}</button>`).join('');
+ setX(g?'group':FACES[0]?.k||'');$('bgs').hidden=!face;setBg(face?'toon':'');
  $('ft').focus({preventScroll:true})}
-$('opts').onclick=e=>{const b=e.target.closest('button');if(b)setX(b.dataset.k)};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(b){sel=-1;setX(b.dataset.k)}};
+$('ppl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='group'){sel=-1;fillDetail(null);setX('group')}else{sel=+b.dataset.i;fillDetail(FACES[sel],`${sel+1}번`);setX(FACES[sel].k)}};
 $('back').onclick=$('home2').onclick=()=>show('home');
 // 애니메이션풍 얼굴: 이 기기 안에서 필터로 그린다 (사진을 밖으로 보내지 않음)
 // 사진을 애니메이션풍으로: 붓질처럼 뭉개는 쿠와하라 필터 + 셀 음영 + 펜 선(XDoG)
@@ -237,7 +338,42 @@ function toon(src,mk,o0){const TH=o0?.th??.008,SH=o0?.sh??120,KR=o0?.kr??260;
  const o=mk(W,H),y2=o.getContext('2d');y2.drawImage(c,0,0);y2.globalAlpha=.18;y2.filter='blur(6px)';y2.globalCompositeOperation='screen';y2.drawImage(c,0,0);y2.filter='none';y2.globalAlpha=1;
  return o}
 const mkC=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
-const makeToon=()=>toonP||(toonP=new Promise(r=>setTimeout(()=>{try{toonC=toon(face,mkC)}catch{toonC=null}r(toonC)},30)));
+// 애니메이션풍 얼굴 변환: AnimeGANv2 face_paint_512_v2 생성기 (bryandlee/animegan2-pytorch, MIT)
+// tf.js로 이 기기 안에서만 돌린다. 가중치는 float16으로 줄여 anime.bin에 담았다
+const ANIME=(()=>{
+ const h2f=h=>{const s=h&0x8000?-1:1,e=(h>>10)&31,f=h&1023;return e===0?s*f*2**-24:e===31?(f?NaN:s*Infinity):s*(1+f/1024)*2**(e-15)};
+ function load(tf,man,buf){const h=new Uint16Array(buf),W={};
+  for(const m of man){const n=m.s.reduce((a,b)=>a*b,1),f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=h2f(h[m.o+i]);
+   let t=tf.tensor(f,m.s);
+   if(m.s.length===4)t=m.s[1]===1&&m.s[2]===3?t.transpose([2,3,0,1]):t.transpose([2,3,1,0]); // 깊이별 합성곱은 [kh,kw,C,1], 나머지는 [kh,kw,in,out]
+   W[m.n]=t}
+  return W}
+ function run(tf,W,x){ // x: [1,H,W,3], 값 범위 -1..1
+  const gn=(x,p)=>{const {mean,variance}=tf.moments(x,[1,2,3],true);return x.sub(mean).div(variance.add(1e-5).sqrt()).mul(W[p+'.weight']).add(W[p+'.bias'])};
+  const pad=(x,p)=>{if(!p)return x;const[l,r,t,b]=Array.isArray(p)?p:[p,p,p,p];return tf.mirrorPad(x,[[0,0],[t,b],[l,r],[0,0]],'reflect')};
+  const conv=(x,p,s=1)=>{const w=W[p+'.weight'];let y=w.shape[3]===1&&w.shape[2]!==1&&w.shape[0]===3&&W[p+'.bias']?tf.depthwiseConv2d(x,w,s,'valid'):tf.conv2d(x,w,s,'valid');if(W[p+'.bias'])y=y.add(W[p+'.bias']);return y};
+  const cnl=(x,p,k=3,s=1,pd)=>tf.leakyRelu(gn(conv(pad(x,pd??(k-1)/2),p+'.1',s),p+'.2'),.2);
+  const irb=(x,p,res)=>{let y=cnl(x,p+'.layers.0',1);y=cnl(y,p+'.layers.1');y=conv(y,p+'.layers.2');y=gn(y,p+'.layers.3');return res?x.add(y):y};
+  return tf.tidy(()=>{const H=x.shape[1],Wd=x.shape[2];
+   let o=cnl(x,'block_a.0',7);o=cnl(o,'block_a.1',3,2,[0,1,0,1]);o=cnl(o,'block_a.2');const hs=[o.shape[1],o.shape[2]];
+   o=cnl(o,'block_b.0',3,2,[0,1,0,1]);o=cnl(o,'block_b.1');
+   o=cnl(o,'block_c.0');o=irb(o,'block_c.1',false);o=irb(o,'block_c.2',true);o=irb(o,'block_c.3',true);o=irb(o,'block_c.4',true);o=cnl(o,'block_c.5');
+   o=tf.image.resizeBilinear(o,hs,true);o=cnl(o,'block_d.0');o=cnl(o,'block_d.1');
+   o=tf.image.resizeBilinear(o,[H,Wd],true);o=cnl(o,'block_e.0');o=cnl(o,'block_e.1');o=cnl(o,'block_e.2',7);
+   return tf.tanh(tf.conv2d(o,W['out_layer.0.weight'],1,'valid'))})}
+ return {load,run}})();
+// 애니메이션 AI 모델은 WebGL이 될 때만 쓴다. 안 되면 위의 필터로 그린다
+let AW=null;
+async function animeRun(src){const f=await loadAI(),tf=f.tf;if(tf.getBackend()!=='webgl')return null;
+ if(!AW){const[m,b]=await Promise.all([fetch('model/anime.json').then(r=>r.json()),fetch('model/anime.bin').then(r=>r.arrayBuffer())]);AW=ANIME.load(tf,m,b)}
+ const k=Math.min(1,640/Math.max(src.width,src.height)),w=Math.max(64,Math.round(src.width*k/4)*4),h=Math.max(64,Math.round(src.height*k/4)*4);
+ const x=tf.tidy(()=>tf.image.resizeBilinear(tf.browser.fromPixels(src),[h,w]).toFloat().div(127.5).sub(1).expandDims(0));
+ const y=ANIME.run(tf,AW,x);x.dispose();
+ const o=tf.tidy(()=>y.squeeze().add(1).mul(127.5).clipByValue(0,255).toInt());y.dispose();
+ const v=tf.tidy(()=>tf.moments(o.toFloat()).variance.dataSync()[0]);
+ const c=mkC(w,h);await tf.browser.toPixels(o,c);o.dispose();return v>30?c:null}
+const makeToon=()=>toonP||(toonP=(async()=>{let r=null;try{r=await Promise.race([animeRun(face),new Promise(z=>setTimeout(()=>z(null),40000))])}catch{r=null}
+ if(!r){await new Promise(z=>setTimeout(z,30));try{r=toon(face,mkC)}catch{r=null}}toonC=r;return r})());
 $('get').onclick=async()=>{if(!EX[S.x])return;await data;if(!V.length)return;S.seen=[];pick();if(face)makeToon();envelope()};
 
 // 말씀 고르기: 표정 점수 상위 14개 중 무작위, 이미 본 구절은 빼고
@@ -249,8 +385,8 @@ const P=()=>V[S.v].ph;
 function envelope(){show('draw');back(P()[(pi+2)%P().length]);$('my').textContent=EX[S.x].e;$('pp').style.backgroundImage=`url(../p/${P()[pi]}.jpg)`;$('env').className='';$('env').disabled=false;render()}
 $('env').onclick=async()=>{$('env').disabled=true;$('env').className='o';const r=matchMedia('(prefers-reduced-motion:reduce)').matches;
  await Promise.all([ready,new Promise(f=>setTimeout(f,r?0:1350))]);result()};
-const nm=()=>$('name').value.trim();
-function result(){show('res');back(P()[pi],true);const v=V[S.v];$('m1').textContent=v.med;$('m2').textContent=v.pray;$('m3').textContent=v.act;$('med').open=false;$('rt').textContent=(nm()?nm()+'님의 ':'나의 ')+'오늘 말씀';$('rt').focus({preventScroll:true})}
+const nm=()=>$('name').value.trim(),who=()=>nm()||(S.x==='group'?'우리':'');
+function result(){show('res');back(P()[pi],true);const v=V[S.v];$('m1').textContent=v.med;$('m2').textContent=v.pray;$('m3').textContent=v.act;$('med').open=false;$('rt').textContent=(nm()?nm()+'의 ':S.x==='group'?'우리의 ':'나의 ')+'오늘 말씀';$('rt').focus({preventScroll:true})}
 
 // 카드 그리기 (2027 말씀 뽑기 카드와 같은 틀, 오른쪽 위에 오늘 날짜와 표정)
 const B='Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif',F='"Noto Serif KR","AppleMyungjo","Noto Serif CJK KR",serif';
@@ -264,20 +400,20 @@ function card(v,n,i,H){const W=1080,c=Object.assign(document.createElement('canv
   if(mine&&faceBox){const fk=iw/face.width,fx=(faceBox.x+faceBox.width/2)*fk*s,fy=(faceBox.y+faceBox.height/2)*fk*s;ox=Math.min(0,Math.max(W-w,W/2-fx));oy=Math.min(0,Math.max(H-h,H*.34-fy))}
   c.drawImage(i,ox,oy,w,h)}
  const sh=(y0,y1,a,b)=>{const g=c.createLinearGradient(0,y0,0,y1);for(let k=0;k<=6;k++){const t=k/6,e=t*t*(3-2*t);g.addColorStop(t,`rgba(9,12,14,${a+(b-a)*e})`)}c.fillStyle=g;c.fillRect(0,Math.min(y0,y1),W,Math.abs(y1-y0))};
- const L=v.lines,s=L.length<4?48:L.length<7?44:41,lh=s*1.78,nh=nm()?70:0,bh=L.length*lh+nh;
+ const L=v.lines,s=L.length<4?48:L.length<7?44:41,lh=s*1.78,nh=who()?70:0,bh=L.length*lh+nh;
  c.fillStyle=`rgba(9,12,14,${mine?.2:.14})`;c.fillRect(0,0,W,H);
  if(up){sh(0,M+sf+150+bh+420,.82,0);sh(H-260-sf,H,0,.5)}else{sh(H-M-sf-bh-430,H,0,mine?.88:.8);sh(0,260+sf,.42,0)}
  c.fillStyle='#fff';c.textBaseline='alphabetic';
  const y0=M+sf+22;c.font=`600 28px ${B}`;gap(-.4);c.fillText('온누리교회',M,y0);gap(1);c.font=`500 30px ${F}`;c.textAlign='right';c.fillText(`${today()}  ${EX[S.x].e}`,W-M+3,y0);c.textAlign='left';gap(0);
  const yb=H-M-sf,yv=up?M+sf+130:yb-84-bh;c.font=`500 ${s}px ${F}`;gap(-.6);
  L.forEach((l,k)=>c.fillText(l,M,yv+nh+k*lh+lh*.68));gap(0);
- if(nh){c.font=`500 27px ${B}`;c.globalAlpha=.85;c.fillText(nm()+'에게',M,yv+36);c.globalAlpha=1}
+ if(nh){c.font=`500 27px ${B}`;c.globalAlpha=.85;c.fillText(who()+'에게',M,yv+36);c.globalAlpha=1}
  const yr=up?yv+bh+62:yb;c.fillRect(M,yr-9,40,1.5);c.font=`500 27px ${B}`;c.fillText(v.ref,M+58,yr);
  c.font=`500 22px ${B}`;c.globalAlpha=.75;c.textAlign='right';c.fillText('우리말성경',W-M,yb);c.textAlign='left';c.globalAlpha=1;
  return c.canvas}
 let ready=Promise.resolve();
 function render(){const g=++gen;return ready=(async()=>{const v=V[S.v],n=v.ph[pi],H=story?1920:1350;
- const f=Promise.all([document.fonts.load('500 27px Pretendard',v.ref+nm()+'에게우리말성경'),document.fonts.load('600 28px Pretendard','온누리교회'),document.fonts.load('500 44px "Noto Serif KR"',v.text+'0123456789.')]).catch(()=>{});
+ const f=Promise.all([document.fonts.load('500 27px Pretendard',v.ref+who()+'에게우리말성경'),document.fonts.load('600 28px Pretendard','온누리교회'),document.fonts.load('500 44px "Noto Serif KR"',v.text+'0123456789.')]).catch(()=>{});
  await Promise.race([f,new Promise(r=>setTimeout(r,5000))]);
  const bgI=mine==='toon'?(toonC||await makeToon()||face):mine==='me'?face:await img(n);
  const b=await new Promise(r=>card(v,n,bgI,H).toBlob(r,'image/jpeg',.95));
@@ -286,7 +422,7 @@ function render(){const g=++gen;return ready=(async()=>{const v=V[S.v],n=v.ph[pi
 const size=async b=>{if(story===b)return;story=b;$('s4').setAttribute('aria-pressed',!b);$('s9').setAttribute('aria-pressed',b);await render()};
 $('s4').onclick=()=>size(false);$('s9').onclick=()=>size(true);
 const setBg=m=>{mine=m;$('b1').setAttribute('aria-pressed',!m);$('b2').setAttribute('aria-pressed',m==='me');$('b3').setAttribute('aria-pressed',m==='toon');$('swap').hidden=!!m};
-const bg=m=>{if(mine===m)return;setBg(m);if(m==='toon'&&!toonC)msg('얼굴을 애니메이션풍으로 그리는 중이에요.');render().then(()=>msg('카드를 길게 눌러도 저장할 수 있어요.'))};
+const bg=m=>{if(mine===m)return;setBg(m);if(m==='toon'&&!toonC)msg('애니메이션으로 그리는 중이에요. 처음 한 번은 조금 걸려요.');render().then(()=>msg('카드를 길게 눌러도 저장할 수 있어요.'))};
 $('b1').onclick=()=>bg('');$('b2').onclick=()=>bg('me');$('b3').onclick=()=>bg('toon');
 $('swap').onclick=()=>{pi=(pi+1)%P().length;back(P()[pi],true);render()};
 
