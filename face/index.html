@@ -362,7 +362,7 @@ function card(v,n,i,H){const W=1080,c=Object.assign(document.createElement('canv
  c.font=`500 22px ${B}`;c.globalAlpha=.75;c.textAlign='right';c.fillText('우리말성경',W-M,yb);c.textAlign='left';c.globalAlpha=1;
  return c.canvas}
 let ready=Promise.resolve();
-function render(){const g=++gen;return ready=(async()=>{const v=V[S.v],n=v.ph[pi],H=story?1920:1350;
+function render(){const g=++gen;return ready=(async()=>{const v=V[S.v],n=P()[pi],H=story?1920:1350;
  const f=Promise.all([document.fonts.load('500 27px Pretendard',v.ref+who()+'에게우리말성경'),document.fonts.load('600 28px Pretendard','온누리교회'),document.fonts.load('500 44px "Noto Serif KR"',v.text+'0123456789.')]).catch(()=>{});
  await Promise.race([f,new Promise(r=>setTimeout(r,5000))]);
  const bgI=mine==='me'?face:await img(n);
