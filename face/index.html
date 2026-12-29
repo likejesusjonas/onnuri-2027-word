@@ -3,7 +3,8 @@
 <title>오늘의 표정 말씀</title>
 <meta name="claude:search" content="휴대폰으로 오늘 내 얼굴을 찍으면 표정을 읽고 그 표정에 어울리는 성경 말씀을 사진 카드로 만들어 주는 웹앱입니다. 표정 인식은 휴대폰 안에서만 이루어지고, 결과 카드는 피드나 스토리 크기로 저장할 수 있습니다. 어두운 풍경 사진 위에 흰 글씨로 말씀이 놓인 말씀 카드, 표정 말씀 뽑기라고도 부를 수 있습니다.">
 <meta name="description" content="오늘 내 표정을 찍으면 표정에 맞는 말씀을 카드로 드려요.">
-<meta name="theme-color" content="#14181b"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta property="og:title" content="오늘의 표정 말씀"><meta property="og:description" content="오늘 내 표정을 찍으면 표정에 맞는 말씀을 카드로 드려요."><meta property="og:type" content="website">
+<meta name="theme-color" content="#14181b"><link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
@@ -90,7 +91,7 @@ small{font-size:13px}
 #msg{min-height:26px;margin:10px 0 0;text-align:center;font-size:14px}
 #med{margin-top:16px;border-top:1px solid rgba(255,255,255,.3)}#med summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;list-style:none}#med summary::after{content:"+";font-size:22px;font-weight:500}#med[open] summary::after{content:"–"}
 #med p{margin:0 0 16px}#med b{display:block;font-size:13px;opacity:.75}
-</style></head><body><div id="bd" aria-hidden="true"><img alt="" class="on" src="p/sun.jpg"><img alt=""></div><main>
+</style></head><body><div id="bd" aria-hidden="true"><img alt="" class="on" src="../p/sun.jpg"><img alt=""></div><main>
 
 <section id="home">
 <div id="ch">온누리교회</div>
@@ -185,7 +186,7 @@ let V=[],S={x:'',v:-1,seen:[]},story=false,mine='',blob=null,url='',gen=0,pi=0,f
 
 // 배경 사진
 // 새로 더한 풍경 사진(p2)과 어울리는 감정 태그. 사진은 카드에 쓸 때만 불러온다
-const PH2=[["blossom2", "ge"], ["beachchair", "tg"], ["parkbench", "lt"], ["meadow", "gt"], ["sealight", "al"], ["fishboat", "tl"], ["lazycat", "t"], ["mirrorlake", "ag"], ["greenleaf", "g"], ["kingfisher", "eg"], ["cyclists", "eg"], ["windtrees", "al"], ["daisies", "ge"], ["milkyway", "al"], ["dewweb", "la"], ["grasslight", "e"], ["cafetable", "tg"], ["fern2", "gt"], ["frost", "lt"], ["gift", "ge"], ["tea", "tg"], ["moss", "tg"], ["canyon2", "ea"], ["hills", "ea"], ["sunbench", "lat"], ["ladybug", "eg"], ["sunplant", "el"], ["lighthouse2", "a"], ["treesunset", "la"], ["teddy", "tl"], ["windmills", "g"], ["alps", "eg"], ["matterhorn", "ag"], ["snowpeak", "ae"], ["mushroom", "g"], ["redrocks", "e"], ["origami", "l"], ["greenvalley", "tg"], ["pebbles", "t"], ["foxglove", "g"], ["sleepycat", "t"], ["mtroad", "ea"], ["snowbeach", "l"], ["tallship", "ea"], ["sleepdog", "t"], ["snowcabin", "lt"], ["whiteflower", "g"], ["lakeshore", "al"], ["happydog", "g"], ["kite", "e"], ["paraglide", "e"], ["dragonfly", "e"], ["swing", "gl"], ["pinklily", "l"], ["forestshroom", "g"], ["lighttunnel", "eg"], ["rowboat", "t"], ["petals", "ge"], ["darkfern", "tg"], ["nightpeak", "al"]],X2=new Set(PH2.map(x=>x[0])),PHOTO=n=>(X2.has(n)?'p2/':'p/')+n+'.jpg';
+const PH2=[["blossom2", "ge"], ["beachchair", "tg"], ["parkbench", "lt"], ["meadow", "gt"], ["sealight", "al"], ["fishboat", "tl"], ["lazycat", "t"], ["mirrorlake", "ag"], ["greenleaf", "g"], ["kingfisher", "eg"], ["cyclists", "eg"], ["windtrees", "al"], ["daisies", "ge"], ["milkyway", "al"], ["dewweb", "la"], ["grasslight", "e"], ["cafetable", "tg"], ["fern2", "gt"], ["frost", "lt"], ["gift", "ge"], ["tea", "tg"], ["moss", "tg"], ["canyon2", "ea"], ["hills", "ea"], ["sunbench", "lat"], ["ladybug", "eg"], ["sunplant", "el"], ["lighthouse2", "a"], ["treesunset", "la"], ["teddy", "tl"], ["windmills", "g"], ["alps", "eg"], ["matterhorn", "ag"], ["snowpeak", "ae"], ["mushroom", "g"], ["redrocks", "e"], ["origami", "l"], ["greenvalley", "tg"], ["pebbles", "t"], ["foxglove", "g"], ["sleepycat", "t"], ["mtroad", "ea"], ["snowbeach", "l"], ["tallship", "ea"], ["sleepdog", "t"], ["snowcabin", "lt"], ["whiteflower", "g"], ["lakeshore", "al"], ["happydog", "g"], ["kite", "e"], ["paraglide", "e"], ["dragonfly", "e"], ["swing", "gl"], ["pinklily", "l"], ["forestshroom", "g"], ["lighttunnel", "eg"], ["rowboat", "t"], ["petals", "ge"], ["darkfern", "tg"], ["nightpeak", "al"]],X2=new Set(PH2.map(x=>x[0])),PHOTO=n=>(X2.has(n)?'p2/':'../p/')+n+'.jpg';
 const IM={},img=n=>IM[n]||(IM[n]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{delete IM[n];r(null)};i.src=PHOTO(n)}));
 let bn='sun';function back(n,dim){$('bd').className=dim?'dim':'';if(n===bn)return;bn=n;img(n).then(i=>{if(!i||bn!==n)return;const[a,b]=$('bd').querySelectorAll('img'),x=a.classList.contains('on')?b:a,y=x===a?b:a;x.src=i.src;x.className='on';y.className=''})}
 function show(p){for(const s of ['home','scan','face','draw','res'])$(s).hidden=s!==p;if(p==='home')back('sun');scrollTo(0,0)}

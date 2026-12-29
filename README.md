@@ -12,4 +12,4 @@ https://likejesusjonas.github.io/onnuri-2027-word/face/
 
 - 오늘 내 표정을 찍으면 표정에 맞는 말씀을 카드로 드려요. 여러 명이 함께 찍으면 사람마다 표정과 사진 분위기를 함께 읽어요. 찍은 사진을 카드 배경으로 쓸 수 있어요.
 - 표정 인식은 휴대폰 브라우저 안에서만 처리하고, 사진을 서버로 보내지 않습니다.
-- 표정 인식: face-api (MIT, face/face-api.LICENSE.txt). 말씀과 사진은 위 말씀 뽑기와 같은 것을 씁니다.
+- 표정 인식: face-api (MIT, face/face-api.LICENSE.txt). 말씀과 사진은 위 말씀 뽑기와 같은 것을 쓰고, 풍경 사진 60장을 face/p2에 더했습니다. 출처는 face/p2/credits.txt
